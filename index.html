@@ -3,27 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aplikasi Tutup Buku Toko AWW</title>
-    <meta name="app-version" content="3.5.1-hide-revenue-summary-cards">
+    <title>Tutup Buku Toko AWW</title>
+    <meta name="app-version" content="3.5.0-direct-owner-wa">
 
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Firebase SDK v9 Compat -->
+    <!-- Firebase Compat SDK -->
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
     <style>
         :root {
-            --bg-color: #f3f6f9;
+            --bg-color: #f1f5f9;
             --card-bg: #ffffff;
             --text-main: #0f172a;
             --text-muted: #64748b;
             --primary: #4f46e5;
             --primary-hover: #4338ca;
+            --wa-green: #16a34a;
+            --wa-green-hover: #15803d;
             --success: #10b981;
             --success-light: #d1fae5;
             --danger: #ef4444;
@@ -37,335 +39,487 @@
             --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
         }
 
-        * { box-sizing: border-box; font-family: 'Inter', sans-serif; margin: 0; padding: 0; }
-        body { background: var(--bg-color); color: var(--text-main); padding: 16px; line-height: 1.5; }
+        * {
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
 
-        .nominal-center { text-align: center !important; }
+        body {
+            background: var(--bg-color);
+            color: var(--text-main);
+            padding: 14px;
+            line-height: 1.5;
+        }
 
-        .container { max-width: 1180px; margin: 0 auto; display: none; animation: fadeIn 0.3s ease-out; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
 
-        /* LOGIN PIN TOKO */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* LOGIN CARD */
         .login-container {
-            max-width: 410px; margin: 8vh auto; background: #fff; padding: 36px 28px;
-            border-radius: var(--radius-lg); box-shadow: var(--shadow-md); text-align: center; border: 1px solid var(--border);
-        }
-        .login-badge {
-            display: inline-block; background: #eef2ff; color: var(--primary); font-weight: 700;
-            font-size: 0.78rem; padding: 5px 12px; border-radius: 999px; margin-bottom: 10px;
-        }
-        .pin-input-box {
-            text-align: center; letter-spacing: 8px; font-size: 1.55rem; font-weight: 800;
-            background: #f8fafc; padding: 12px; border-radius: 10px; border: 1px solid var(--border);
+            max-width: 400px;
+            margin: 10vh auto;
+            background: #fff;
+            padding: 36px 28px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+            text-align: center;
         }
 
         /* HEADER */
         .app-header {
-            background: linear-gradient(135deg, #4f46e5 0%, #312e81 100%);
-            color: #fff; padding: 20px 24px; border-radius: var(--radius-lg);
-            margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;
-            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.18);
+            background: linear-gradient(135deg, #312e81 0%, var(--primary) 100%);
+            color: #fff;
+            padding: 20px 22px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 18px;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
         }
-        .app-header h1 { font-size: 1.35rem; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .app-header p { font-size: 0.85rem; opacity: 0.88; margin-top: 2px; }
 
-        .conn-pill {
-            display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 700;
-            padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); color: #fff;
+        .app-header h1 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
-        .conn-dot { width: 8px; height: 8px; border-radius: 50%; background: #fbbf24; }
-        .conn-pill.online .conn-dot { background: #34d399; }
-        .conn-pill.offline .conn-dot { background: #f87171; }
 
-        /* NAV TABS */
+        .wa-target-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(22, 163, 74, 0.22);
+            border: 1px solid rgba(134, 239, 172, 0.55);
+            color: #dcfce7;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-top: 6px;
+            cursor: pointer;
+        }
+
+        .wa-target-badge:hover {
+            background: rgba(22, 163, 74, 0.35);
+        }
+
+        /* NAVIGATION TABS */
         .nav-tabs {
-            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-            background: #e2e8f0; padding: 6px; border-radius: 12px; margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            background: #e2e8f0;
+            padding: 6px;
+            border-radius: 14px;
+            margin-bottom: 20px;
         }
+
         .nav-tab-btn {
-            border: none; background: transparent; padding: 11px 10px; border-radius: 8px;
-            font-weight: 700; font-size: 0.9rem; color: #475569; cursor: pointer; transition: 0.2s;
+            border: none;
+            background: transparent;
+            padding: 11px 10px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            color: #475569;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: center;
         }
-        .nav-tab-btn.active { background: #fff; color: var(--primary); box-shadow: var(--shadow-sm); }
 
-        .tab-panel { display: none; }
-        .tab-panel.active { display: block; animation: fadeIn 0.25s ease-out; }
+        .nav-tab-btn.active {
+            background: #fff;
+            color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
 
-        /* CARDS & STATS */
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+            animation: fadeIn 0.25s ease-out;
+        }
+
+        /* CARD & FORM */
         .card {
-            background: var(--card-bg); padding: 22px; border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-md); border: 1px solid var(--border); margin-bottom: 20px;
-        }
-        .card-header {
-            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-            margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
-        }
-        .card-header h3 { font-size: 1.12rem; font-weight: 700; color: var(--text-main); }
-
-        .stat-grid {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 20px;
-        }
-        .stat-box {
-            background: #fff; padding: 16px 18px; border-radius: var(--radius-md);
-            border: 1px solid var(--border); box-shadow: var(--shadow-sm); text-align: center;
-        }
-        .stat-box span { display: block; font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; text-align: center; }
-        .stat-box strong { font-size: 1.35rem; font-weight: 800; color: var(--text-main); word-break: break-word; display: block; text-align: center; }
-
-        /* FORMS */
-        .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-        .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 16px; }
-        @media (max-width: 768px) {
-            .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
-            .nav-tab-btn { font-size: 0.8rem; padding: 10px 6px; }
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 22px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
         }
 
-        .form-group { margin-bottom: 15px; }
-        label { display: block; font-size: 0.88rem; font-weight: 600; color: #334155; margin-bottom: 6px; }
-        input[type="text"], input[type="date"], input[type="time"], input[type="month"], input[type="datetime-local"], input[type="password"], select, textarea {
-            width: 100%; padding: 11px 14px; border: 1px solid var(--border); border-radius: 8px;
-            font-size: 0.98rem; color: var(--text-main); background: #fff; outline: none; transition: 0.2s;
-        }
-        input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12); }
-        .money-input { font-weight: 700; text-align: center; font-size: 1.08rem; }
-
-        /* TABEL PENGISIAN NOMINAL KASIR */
-        .cashier-entry-table {
-            width: 100%; border-collapse: collapse; border: 1px solid var(--border);
-            border-radius: var(--radius-md); overflow: hidden; margin-bottom: 18px; background: #fff;
-        }
-        .cashier-entry-table th {
-            background: #f8fafc; padding: 12px 15px; font-size: 0.82rem; font-weight: 700;
-            color: var(--text-muted); text-transform: uppercase; border-bottom: 1px solid var(--border);
-        }
-        .cashier-entry-table td {
-            padding: 13px 15px; border-bottom: 1px solid var(--border); vertical-align: middle; font-size: 0.95rem;
-        }
-        .cashier-entry-table tr:last-child td { border-bottom: none; }
-        .cashier-entry-table .row-label {
-            font-weight: 700; font-size: 0.98rem; color: var(--text-main); width: 40%;
-        }
-        .cashier-entry-table .row-sub {
-            display: block; font-size: 0.82rem; font-weight: 500; color: var(--text-muted); margin-top: 2px;
-        }
-        .cashier-entry-table input.money-input {
-            background: #f8fafc; border: 1px solid #cbd5e1; font-size: 1.12rem; padding: 11px 12px;
-        }
-        .cashier-entry-table input.money-input:focus {
-            background: #fff; border-color: var(--primary);
+        .card-title {
+            font-size: 1.12rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
         }
 
-        /* EXPENSE ROWS INSIDE TABLE */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        @media (max-width: 640px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            .nav-tab-btn {
+                font-size: 0.8rem;
+                padding: 10px 6px;
+            }
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        input[type="time"],
+        input[type="email"],
+        input[type="password"],
+        select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            font-size: 1rem;
+            color: var(--text-main);
+            background: #fff;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+        }
+
+        .money-input {
+            text-align: center;
+            font-weight: 800;
+            font-size: 1.15rem;
+            background: #f8fafc;
+        }
+
+        /* SUMMARY BOX */
+        .summary-strip {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            background: #eef2ff;
+            border: 1.5px solid #c7d2fe;
+            border-radius: 14px;
+            padding: 14px;
+            margin: 16px 0;
+            text-align: center;
+        }
+
+        .summary-strip span {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #4338ca;
+            text-transform: uppercase;
+        }
+
+        .summary-strip strong {
+            display: block;
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #1e1b4b;
+            margin-top: 3px;
+        }
+
+        /* EXPENSE ROWS */
+        .expense-box {
+            background: #fff5f5;
+            border: 1px solid #fecaca;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 18px;
+        }
+
         .expense-row {
-            display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 8px; margin-bottom: 8px; align-items: center;
+            display: grid;
+            grid-template-columns: 1.4fr 1fr auto;
+            gap: 8px;
+            margin-bottom: 8px;
+            align-items: center;
         }
-        .expense-row .exp-name-input {
-            font-size: 0.96rem; padding: 11px 12px;
-        }
-        .expense-summary-text {
-            text-align: center; margin-top: 8px; font-weight: 700; color: var(--danger); font-size: 0.95rem;
-        }
-        @media (max-width: 600px) {
-            .cashier-entry-table .row-label { width: 38%; font-size: 0.9rem; }
-            .expense-row { grid-template-columns: 1fr auto; }
-            .expense-row input:first-child { grid-column: 1 / -1; }
+
+        @media (max-width: 540px) {
+            .expense-row {
+                grid-template-columns: 1fr auto;
+            }
+            .expense-row input:first-child {
+                grid-column: 1 / -1;
+            }
         }
 
         /* BUTTONS */
         .btn {
-            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-            padding: 11px 18px; border-radius: 8px; font-weight: 600; font-size: 0.92rem;
-            border: none; cursor: pointer; transition: 0.2s; text-decoration: none;
-        }
-        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-        .btn-primary { background: var(--primary); color: #fff; }
-        .btn-primary:hover { background: var(--primary-hover); }
-        .btn-success { background: var(--success); color: #fff; }
-        .btn-success:hover { background: #059669; }
-        .btn-danger { background: var(--danger); color: #fff; }
-        .btn-warning { background: var(--warning); color: #fff; }
-        .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text-main); }
-        .btn-outline:hover { background: #f8fafc; }
-        .btn-sm { padding: 6px 11px; font-size: 0.82rem; }
-        .btn-block { width: 100%; padding: 14px; font-size: 1rem; }
-
-        /* FILTER BAR IN HISTORY */
-        .history-filter-bar {
-            display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px;
-            background: #f8fafc; padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border);
-        }
-        .history-filter-bar input[type="month"], .history-filter-bar select {
-            width: auto; min-width: 165px; padding: 8px 12px; font-size: 0.88rem; font-weight: 600;
-        }
-
-        /* TABLES */
-        .table-responsive { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); }
-        table.data-table { width: 100%; border-collapse: collapse; text-align: left; }
-        table.data-table th, table.data-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 0.92rem; vertical-align: middle; }
-        table.data-table th { background: #f8fafc; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; white-space: nowrap; }
-        table.data-table tbody tr:hover { background: #f8fafc; }
-
-        .expense-col-cell {
-            font-size: 0.9rem !important;
-            color: #1e293b;
-            min-width: 190px;
-            max-width: 280px;
-            line-height: 1.45;
-            font-weight: 500;
-        }
-
-        .action-btn-group {
             display: inline-flex;
-            gap: 6px;
             align-items: center;
             justify-content: center;
-            white-space: nowrap;
+            gap: 8px;
+            padding: 13px 18px;
+            border-radius: 11px;
+            border: none;
+            font-weight: 700;
+            font-size: 0.96rem;
+            cursor: pointer;
+            transition: 0.2s;
         }
 
-        .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
-        .badge-success { background: var(--success-light); color: #065f46; }
-        .badge-danger { background: var(--danger-light); color: #991b1b; }
-        .badge-warning { background: var(--warning-light); color: #92400e; }
-        .badge-info { background: #e0e7ff; color: #3730a3; }
+        .btn-wa {
+            background: var(--wa-green);
+            color: #fff;
+            width: 100%;
+            font-size: 1.02rem;
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+        }
 
-        /* PICKUP PREVIEW BOX */
-        .pickup-preview-card {
-            background: #ecfdf5; border: 1px solid #a7f3d0; border-left: 5px solid var(--success);
-            padding: 18px; border-radius: var(--radius-md); margin-top: 16px; text-align: center;
+        .btn-wa:hover {
+            background: var(--wa-green-hover);
+            transform: translateY(-1px);
         }
-        .pickup-preview-grid {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 12px;
-        }
-        .pickup-preview-item {
-            background: #ffffff; padding: 10px; border-radius: 8px; border: 1px solid #d1fae5; text-align: center;
-        }
-        .pickup-preview-item span { display: block; font-size: 0.78rem; color: #065f46; font-weight: 600; text-align: center; }
-        .pickup-preview-item strong { font-size: 1.08rem; color: #064e3b; font-weight: 800; display: block; text-align: center; margin-top: 2px; }
 
-        /* AUDIT REASON BOX */
-        .audit-mandatory-box {
-            background: #fffbeb;
-            border: 1px solid #fde68a;
-            border-left: 4px solid var(--warning);
-            padding: 14px;
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-outline {
+            background: #fff;
+            color: #334155;
+            border: 1.5px solid var(--border);
+        }
+
+        .btn-outline:hover {
+            background: #f8fafc;
+        }
+
+        .btn-sm {
+            padding: 7px 11px;
+            font-size: 0.82rem;
+            border-radius: 8px;
+        }
+
+        .btn-danger-icon {
+            background: var(--danger);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* PICKUP CHECKLIST */
+        .pickup-item-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 14px;
+            border: 1.5px solid var(--border);
             border-radius: 10px;
-            margin-top: 14px;
+            margin-bottom: 8px;
+            background: #fff;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .pickup-item-card.selected {
+            border-color: var(--wa-green);
+            background: #f0fdf4;
+        }
+
+        .pickup-item-card input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--wa-green);
+            cursor: pointer;
+        }
+
+        /* TABLE */
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.88rem;
+            vertical-align: middle;
+        }
+
+        th {
+            background: #f8fafc;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 9px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+        }
+
+        .badge-ok {
+            background: var(--success-light);
+            color: #065f46;
+        }
+
+        .badge-pending {
+            background: var(--danger-light);
+            color: #991b1b;
         }
 
         /* MODAL */
         .modal {
-            display: none; position: fixed; inset: 0; z-index: 100;
-            background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(3px);
-            justify-content: center; align-items: center; padding: 16px;
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(3px);
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
         }
+
         .modal-content {
-            background: #fff; padding: 26px; border-radius: var(--radius-lg);
-            width: 100%; max-width: 520px; box-shadow: 0 20px 35px rgba(0, 0, 0, 0.2);
-            max-height: 92vh; overflow-y: auto;
-        }
-        .modal-content.modal-lg {
-            max-width: 960px;
-        }
-        .wa-box {
-            background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px;
-            padding: 14px; font-family: monospace; font-size: 0.88rem; white-space: pre-wrap;
-            color: #0f172a; margin: 14px 0; line-height: 1.55;
+            background: #fff;
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            width: 100%;
+            max-width: 480px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 30px rgba(0, 0, 0, 0.18);
         }
     </style>
 </head>
 <body>
 
-<!-- ==========================================
-     HALAMAN LOGIN PIN UNIK TIAP TOKO
-     ========================================== -->
+<!-- HALAMAN LOGIN -->
 <div class="login-container" id="loginCard">
-    <div class="login-badge">🔐 AKSES KASIR & TOKO</div>
-    <h2 style="font-weight: 800; font-size: 1.65rem; color: var(--text-main); margin-bottom: 4px;">Tutup Buku Toko AWW</h2>
-    <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 22px;">Pilih titik toko dan masukkan PIN unik toko Anda</p>
-
-    <form onsubmit="handleStorePinLogin(event)">
-        <div class="form-group" style="text-align: left;">
-            <label>📍 Pilih Titik Toko</label>
-            <select id="loginStoreSelect" required style="font-weight: 700; color: var(--primary); background: #eef2ff; border-color: #c7d2fe;">
-                <option value="AWW Sambi">AWW Sambi</option>
-                <option value="AWW Beji">AWW Beji</option>
-                <option value="AWW Bandung">AWW Bandung</option>
-                <option value="AWW Trenggalek">AWW Trenggalek</option>
-                <option value="AWW Ponorogo">AWW Ponorogo</option>
-            </select>
+    <h2 style="font-weight: 800; color: var(--primary); font-size: 1.65rem; margin-bottom: 4px;">🏪 Toko AWW</h2>
+    <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 22px;">Aplikasi Tutup Buku & Laporan WA Owner</p>
+    <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+            <input type="email" id="loginEmail" placeholder="Email Toko / Admin" required>
         </div>
-
-        <div class="form-group" style="text-align: left;">
-            <label>🔑 PIN Unik Toko</label>
-            <input type="password" id="loginStorePinInput" class="pin-input-box" inputmode="numeric" maxlength="6" placeholder="••••" required>
+        <div class="form-group">
+            <input type="password" id="loginPassword" placeholder="Password" required>
         </div>
-
-        <button type="submit" class="btn btn-primary btn-block" style="margin-top: 8px;">Masuk ke Toko</button>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">Masuk Aplikasi</button>
     </form>
-
-    <div id="loginError" style="color: var(--danger); font-size: 0.84rem; margin-top: 12px; font-weight: 600;"></div>
-
-    <div style="margin-top: 22px; padding-top: 14px; border-top: 1px dashed var(--border); display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
-        <button type="button" class="btn btn-outline btn-sm" onclick="requestManageStorePins()">⚙️ Kelola PIN Toko</button>
-        <button type="button" class="btn btn-outline btn-sm" onclick="requestOpenAuditTrail()">🛡️ Audit Trail</button>
-    </div>
+    <div id="loginError" style="color: var(--danger); font-size: 0.85rem; margin-top: 12px; font-weight: 600;"></div>
 </div>
 
-<!-- ==========================================
-     APLIKASI UTAMA TOKO
-     ========================================== -->
+<!-- APLIKASI UTAMA -->
 <div class="container" id="appContainer">
-
-    <!-- HEADER -->
     <div class="app-header">
         <div>
-            <h1>
-                🏪 <span id="headerStoreName">AWW Sambi</span>
-                <span class="conn-pill" id="firebaseConnBadge"><span class="conn-dot"></span><span id="firebaseConnText">Menghubungkan...</span></span>
-            </h1>
-            <p>Input Tutup Buku Harian & Penarikan Permen • Terhubung Pusat</p>
+            <h1>🏪 Tutup Buku Toko AWW</h1>
+            <div class="wa-target-badge" onclick="openOwnerWaSettingModal()" title="Klik untuk cek/ubah nomor WA Owner">
+                <span>📲 WA Owner Otomatis:</span>
+                <span id="headerOwnerWaLabel">082140784095</span>
+                <span>✏️</span>
+            </div>
         </div>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button type="button" class="btn btn-outline btn-sm" onclick="requestOpenAuditTrail()">🛡️ Audit Trail</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="requestManageStorePins()">⚙️ PIN Toko</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="handleStoreLogout()">🔒 Keluar / Ganti Toko</button>
-        </div>
-    </div>
-
-    <!-- RINGKASAN SALDO DI TOKO SAAT INI -->
-    <div class="stat-grid">
-        <div class="stat-box" style="border-top: 4px solid var(--danger);">
-            <span>Permen Fisik (Belum Diambil)</span>
-            <strong id="statUncollectedPermen" style="color: var(--danger);">Rp 0</strong>
-        </div>
-        <div class="stat-box" style="border-top: 4px solid var(--success);">
-            <span>Parkir (Belum Diambil)</span>
-            <strong id="statUncollectedParkir" style="color: var(--success);">Rp 0</strong>
-        </div>
-        <div class="stat-box" style="border-top: 4px solid var(--warning);">
-            <span>Jumlah Hari Belum Ditarik</span>
-            <strong id="statUncollectedDays" style="color: #b45309;">0 Hari</strong>
-        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="handleLogout()">🚪 Keluar</button>
     </div>
 
     <!-- NAVIGASI 3 TAB -->
     <div class="nav-tabs">
-        <button type="button" class="nav-tab-btn active" id="tabBtn1" onclick="switchTab(1)">📝 Input Tutup Buku</button>
-        <button type="button" class="nav-tab-btn" id="tabBtn2" onclick="switchTab(2)">📦 Ambil Masal Permen</button>
-        <button type="button" class="nav-tab-btn" id="tabBtn3" onclick="switchTab(3)">🕰️ Riwayat Toko</button>
+        <button type="button" class="nav-tab-btn active" id="tabBtnClosing" onclick="switchMainTab('closing')">📝 Tutup Buku Harian</button>
+        <button type="button" class="nav-tab-btn" id="tabBtnPickup" onclick="switchMainTab('pickup')">📦 Pengambilan Permen</button>
+        <button type="button" class="nav-tab-btn" id="tabBtnHistory" onclick="switchMainTab('history')">📋 Riwayat & Kirim Ulang</button>
     </div>
 
-    <!-- ==========================================
-         TAB 1: INPUT TUTUP BUKU HARIAN
-         ========================================== -->
-    <div class="tab-panel active" id="tabPanel1">
+    <!-- TAB 1: INPUT TUTUP BUKU HARIAN -->
+    <div class="tab-panel active" id="panelClosing">
         <div class="card">
-            <div class="card-header">
-                <h3>📝 Form Tutup Buku Harian (<span id="formStoreLabel" style="color: var(--primary);">AWW Sambi</span>)</h3>
+            <div class="card-title">
+                <span>📝 Input Laporan Tutup Buku Harian</span>
+                <span style="font-size: 0.8rem; color: var(--wa-green); font-weight: 700;">Langsung ke WA Owner: 082140784095</span>
             </div>
 
-            <form id="closingForm" onsubmit="saveStoreClosing(event)">
-                <div class="form-grid-3">
+            <form id="closingForm" onsubmit="submitStoreClosing(event, true)">
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>🏪 Titik Toko</label>
+                        <select id="storePointSelect" onchange="savePreferredStore(this.value)" required style="font-weight: 700; color: var(--primary);">
+                            <option value="AWW Sambi">AWW Sambi</option>
+                            <option value="AWW Beji">AWW Beji</option>
+                            <option value="AWW Bandung">AWW Bandung</option>
+                            <option value="AWW Trenggalek">AWW Trenggalek</option>
+                            <option value="AWW Ponorogo">AWW Ponorogo</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>🧑‍💼 Nama Kasir</label>
+                        <input type="text" id="cashierNameInput" placeholder="Contoh: Mbak Rani" required>
+                    </div>
+                </div>
+
+                <div class="grid-2">
                     <div class="form-group">
                         <label>📅 Tanggal Tutup Buku</label>
                         <input type="date" id="closingDateInput" required>
@@ -374,495 +528,256 @@
                         <label>⏰ Jam Tutup Buku</label>
                         <input type="time" id="closingTimeInput" required>
                     </div>
+                </div>
+
+                <div class="grid-2">
                     <div class="form-group">
-                        <label>🧑‍💼 Nama Kasir Pelapor</label>
-                        <input type="text" id="closingCashierInput" placeholder="Contoh: Mbak Rani" required>
+                        <label>💳 Debit / EDC (Rp)</label>
+                        <input type="text" id="debitInput" class="money-input" inputmode="numeric" placeholder="0" oninput="formatInputNumber(this); updateLiveSummary();">
+                    </div>
+                    <div class="form-group">
+                        <label>📱 QRIS (Rp)</label>
+                        <input type="text" id="qrisInput" class="money-input" inputmode="numeric" placeholder="0" oninput="formatInputNumber(this); updateLiveSummary();">
                     </div>
                 </div>
 
-                <!-- TABEL BARIS & KOLOM PENGISIAN KASIR -->
-                <table class="cashier-entry-table">
-                    <thead>
-                        <tr>
-                            <th>Jenis / Keterangan</th>
-                            <th class="nominal-center">Nominal (Rp)</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <!-- BARIS 1: DEBIT -->
-                        <tr>
-                            <td class="row-label">
-                                💳 Debit / EDC
-                                <span class="row-sub">Total struk mesin EDC</span>
-                            </td>
-                            <td>
-                                <input type="text" id="debitInput" class="money-input" inputmode="numeric" placeholder="0" oninput="onMoneyInput(this)">
-                            </td>
-                        </tr>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>💵 Fisik / Uang Permen (Rp)</label>
+                        <input type="text" id="physicalCashInput" class="money-input" inputmode="numeric" placeholder="0" style="color: #065f46;" oninput="formatInputNumber(this); updateLiveSummary();">
+                    </div>
+                    <div class="form-group">
+                        <label>🅿️ Pendapatan Parkir (Rp)</label>
+                        <input type="text" id="parkingInput" class="money-input" inputmode="numeric" placeholder="0" style="color: var(--wa-green);" oninput="formatInputNumber(this); updateLiveSummary();">
+                    </div>
+                </div>
 
-                        <!-- BARIS 2: QRIS -->
-                        <tr>
-                            <td class="row-label">
-                                📱 QRIS
-                                <span class="row-sub">Total pembayaran scan QRIS</span>
-                            </td>
-                            <td>
-                                <input type="text" id="qrisInput" class="money-input" inputmode="numeric" placeholder="0" oninput="onMoneyInput(this)">
-                            </td>
-                        </tr>
+                <!-- LIVE RINGKASAN -->
+                <div class="summary-strip">
+                    <div>
+                        <span>Total Omset Komputer</span>
+                        <strong id="liveOmsetPreview">Rp 0</strong>
+                    </div>
+                    <div>
+                        <span>Total Tunai di Toko (Fisik + Parkir)</span>
+                        <strong id="liveTunaiPreview" style="color: var(--wa-green);">Rp 0</strong>
+                    </div>
+                </div>
 
-                        <!-- BARIS 3: FISIK (PERMEN) -->
-                        <tr>
-                            <td class="row-label">
-                                💵 Fisik (Permen)
-                                <span class="row-sub">Uang tunai hasil penjualan</span>
-                            </td>
-                            <td>
-                                <input type="text" id="physInput" class="money-input" inputmode="numeric" placeholder="0" oninput="onMoneyInput(this)" required>
-                            </td>
-                        </tr>
+                <!-- PENGELUARAN HARIAN TOKO -->
+                <div class="expense-box">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <label style="margin: 0; color: #991b1b;">💸 Pengeluaran Harian Toko (Jika Ada)</label>
+                        <button type="button" class="btn btn-outline btn-sm" style="border-color: #fca5a5; color: #b91c1c;" onclick="addExpenseRow()">+ Tambah Item</button>
+                    </div>
+                    <div id="expenseRowsContainer"></div>
+                    <div style="text-align: right; font-size: 0.9rem; font-weight: 800; color: #b91c1c; margin-top: 6px;">
+                        Total Pengeluaran Harian: <span id="liveExpenseTotal">Rp 0</span>
+                    </div>
+                </div>
 
-                        <!-- BARIS 4: PENGELUARAN TOKO -->
-                        <tr>
-                            <td class="row-label" style="vertical-align: top; padding-top: 16px;">
-                                💸 Pengeluaran
-                                <span class="row-sub">Gaji parkir, infak, plastik, dll</span>
-                                <button type="button" class="btn btn-outline btn-sm" onclick="addExpenseRow('expenseRowsContainer')" style="margin-top: 8px; border-color: #fca5a5; color: #b91c1c;">+ Tambah Item</button>
-                            </td>
-                            <td>
-                                <div id="expenseRowsContainer"></div>
-                                <div class="expense-summary-text">
-                                    Total Pengeluaran: <span id="previewDailyExpense">Rp 0</span>
-                                </div>
-                            </td>
-                        </tr>
-
-                        <!-- BARIS 5: PARKIR -->
-                        <tr>
-                            <td class="row-label">
-                                🅿️ Parkir
-                                <span class="row-sub">Total setoran parkir harian</span>
-                            </td>
-                            <td>
-                                <input type="text" id="parkingInput" class="money-input" inputmode="numeric" placeholder="0" oninput="onMoneyInput(this)" style="border-color: #6ee7b7; color: #065f46;">
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-
-                <button type="submit" id="btnSaveClosing" class="btn btn-primary btn-block">💾 Simpan Tutup Buku Harian</button>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <button type="submit" class="btn btn-wa">
+                        📲 Simpan & Langsung Kirim ke WA Owner (082140784095)
+                    </button>
+                    <button type="button" class="btn btn-outline" onclick="submitStoreClosing(event, false)">
+                        💾 Simpan Data Saja (Tanpa Buka WA)
+                    </button>
+                </div>
             </form>
         </div>
     </div>
 
-    <!-- ==========================================
-         TAB 2: AMBIL MASAL (PENARIKAN RUTIN)
-         ========================================== -->
-    <div class="tab-panel" id="tabPanel2">
-        <div class="card" style="border-top: 4px solid var(--success);">
-            <div class="card-header">
-                <div>
-                    <h3 style="color: #047857;">📦 Ambil Masal Permen (Penarikan Rutin)</h3>
-                    <p style="font-size: 0.84rem; color: var(--text-muted); margin-top: 3px;">Centang tanggal tutup buku yang ditarik. Waktu ambil & ID sesi otomatis terkirim ke aplikasi pusat.</p>
-                </div>
-                <button type="button" class="btn btn-outline btn-sm" onclick="toggleSelectAllUncollected()">☑️ Pilih / Batal Semua</button>
+    <!-- TAB 2: PENGAMBILAN PERMEN -->
+    <div class="tab-panel" id="panelPickup">
+        <div class="card">
+            <div class="card-title">
+                <span>📦 Form Pengambilan Permen & Parkir</span>
+                <span style="font-size: 0.8rem; color: var(--wa-green); font-weight: 700;">Otomatis ke WA Owner: 082140784095</span>
             </div>
 
-            <div class="form-grid-2">
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>🏪 Pilih Titik Toko</label>
+                    <select id="pickupStoreSelect" onchange="renderUncollectedList()">
+                        <option value="AWW Sambi">AWW Sambi</option>
+                        <option value="AWW Beji">AWW Beji</option>
+                        <option value="AWW Bandung">AWW Bandung</option>
+                        <option value="AWW Trenggalek">AWW Trenggalek</option>
+                        <option value="AWW Ponorogo">AWW Ponorogo</option>
+                    </select>
+                </div>
                 <div class="form-group">
                     <label>👤 Nama Pengambil</label>
-                    <input type="text" id="bulkCollectorName" placeholder="Contoh: Pak Sentot" required>
-                </div>
-                <div class="form-group">
-                    <label>⏰ Waktu Pengambilan</label>
-                    <input type="datetime-local" id="bulkPickupDateTime" required>
-                </div>
-            </div>
-
-            <div class="table-responsive" style="margin-bottom: 16px;">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th style="width: 44px; text-align: center;">
-                                <input type="checkbox" id="masterCheckUncollected" checked onchange="toggleSelectAllUncollected(this.checked)">
-                            </th>
-                            <th>Tanggal Tutup Buku</th>
-                            <th class="nominal-center">Nominal Permen Fisik</th>
-                            <th class="nominal-center">Parkir</th>
-                        </tr>
-                    </thead>
-                    <tbody id="uncollectedClosingsBody">
-                        <tr><td colspan="4" style="text-align: center; color: var(--text-muted); padding: 20px;">Memuat data belum diambil...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- RINGKASAN OTOMATIS SEBELUM PROSES -->
-            <div class="pickup-preview-card">
-                <div style="font-weight: 800; color: #065f46; font-size: 0.95rem;">📋 Ringkasan Penarikan Terpilih (<span id="pickupStorePreviewLabel">AWW Sambi</span>)</div>
-                <div class="pickup-preview-grid">
-                    <div class="pickup-preview-item">
-                        <span>Periode Permen</span>
-                        <strong id="previewPickupPeriod">-</strong>
-                    </div>
-                    <div class="pickup-preview-item">
-                        <span>Jumlah Laporan</span>
-                        <strong id="previewPickupCount">0 Hari</strong>
-                    </div>
-                    <div class="pickup-preview-item">
-                        <span>Total Nominal Permen</span>
-                        <strong id="previewPickupPermen" style="color: #047857; font-size: 1.18rem;">Rp 0</strong>
-                    </div>
-                    <div class="pickup-preview-item">
-                        <span>Total Parkir Terkait</span>
-                        <strong id="previewPickupParkir">Rp 0</strong>
-                    </div>
-                </div>
-            </div>
-
-            <button type="button" id="btnProcessPickup" class="btn btn-success btn-block" style="margin-top: 18px;" onclick="processBulkPickup()">
-                ✅ Simpan Ambil Masal & Buat Laporan WA
-            </button>
-        </div>
-    </div>
-
-    <!-- ==========================================
-         TAB 3: RIWAYAT TUTUP BUKU & PENGAMBILAN TOKO
-         ========================================== -->
-    <div class="tab-panel" id="tabPanel3">
-        <!-- RIWAYAT PENGAMBILAN PERMEN DI TOKO INI -->
-        <div class="card" style="border-top: 4px solid var(--success);">
-            <div class="card-header">
-                <h3 style="color: #047857;">🚚 Riwayat Pengambilan Permen (<span id="historyPickupStoreLabel">AWW Sambi</span>)</h3>
-            </div>
-            <div class="table-responsive">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>Waktu Ambil</th>
-                            <th>Periode Permen</th>
-                            <th>Pengambil</th>
-                            <th class="nominal-center">Nominal Permen</th>
-                            <th style="text-align: center;">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="storePickupHistoryBody">
-                        <tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 18px;">Belum ada riwayat pengambilan.</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- RIWAYAT TUTUP BUKU HARIAN TOKO -->
-        <div class="card">
-            <div class="card-header">
-                <h3>📋 Riwayat Tutup Buku Harian (<span id="historyClosingStoreLabel">AWW Sambi</span>)</h3>
-                <button type="button" class="btn btn-outline btn-sm" onclick="requestOpenAuditTrail()">🛡️ Lihat Audit Trail (Master PIN)</button>
-            </div>
-
-            <!-- FILTER -->
-            <div class="history-filter-bar">
-                <input type="month" id="historyMonthFilter" onchange="renderStoreClosingsHistory()">
-                <select id="historyStatusFilter" onchange="renderStoreClosingsHistory()">
-                    <option value="ALL">Semua Status Ambil</option>
-                    <option value="UNCOLLECTED">⏳ Belum Diambil</option>
-                    <option value="COLLECTED">✔ Sudah Diambil</option>
-                </select>
-                <button type="button" class="btn btn-outline btn-sm" onclick="resetHistoryFilters()">🔄 Tampilkan Semua</button>
-            </div>
-
-            <div class="table-responsive">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th style="text-align: center;">Aksi</th>
-                            <th>Tanggal &amp; Waktu</th>
-                            <th class="nominal-center">Fisik</th>
-                            <th class="nominal-center">Parkir</th>
-                            <th class="nominal-center">QRIS</th>
-                            <th class="nominal-center">Debit</th>
-                            <th class="nominal-center">Pengeluaran</th>
-                            <th>Status Ambil</th>
-                        </tr>
-                    </thead>
-                    <tbody id="storeClosingsHistoryBody">
-                        <tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 18px;">Belum ada data tutup buku.</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- ==========================================
-     MODAL EDIT SEMUA RINCIAN TUTUP BUKU
-     ========================================== -->
-<div class="modal" id="editClosingModal">
-    <div class="modal-content modal-lg" style="max-width: 660px;">
-        <h3 style="color: var(--primary); font-size: 1.22rem; margin-bottom: 4px;">✏️ Edit Rincian Tutup Buku (<span id="editStoreLabel">AWW Sambi</span>)</h3>
-        <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 16px;">Perbarui rincian data di bawah ini. Nama kasir dan alasan perubahan wajib diisi untuk catatan Audit Trail.</p>
-
-        <form onsubmit="submitEditStoreClosing(event)">
-            <input type="hidden" id="editClosingId">
-
-            <div class="form-grid-2">
-                <div class="form-group">
-                    <label>📅 Tanggal Tutup Buku</label>
-                    <input type="date" id="editDateInput" required>
-                </div>
-                <div class="form-group">
-                    <label>⏰ Jam Tutup Buku</label>
-                    <input type="time" id="editTimeInput" required>
-                </div>
-            </div>
-
-            <div class="form-grid-2">
-                <div class="form-group">
-                    <label>💵 Fisik (Permen)</label>
-                    <input type="text" id="editPhysInput" class="money-input" inputmode="numeric" placeholder="0" oninput="onMoneyInput(this)" required>
-                </div>
-                <div class="form-group">
-                    <label>🅿️ Parkir</label>
-                    <input type="text" id="editParkingInput" class="money-input" inputmode="numeric" placeholder="0" oninput="onMoneyInput(this)">
-                </div>
-            </div>
-
-            <div class="form-grid-2">
-                <div class="form-group">
-                    <label>📱 QRIS</label>
-                    <input type="text" id="editQrisInput" class="money-input" inputmode="numeric" placeholder="0" oninput="onMoneyInput(this)">
-                </div>
-                <div class="form-group">
-                    <label>💳 Debit / EDC</label>
-                    <input type="text" id="editDebitInput" class="money-input" inputmode="numeric" placeholder="0" oninput="onMoneyInput(this)">
+                    <input type="text" id="pickupCollectorInput" placeholder="Contoh: Pak Sentot / Mbak Ika Gudang">
                 </div>
             </div>
 
             <div class="form-group">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                    <label style="margin-bottom: 0;">💸 Rincian Pengeluaran</label>
-                    <button type="button" class="btn btn-outline btn-sm" onclick="addExpenseRow('editExpenseRowsContainer')" style="border-color: #fca5a5; color: #b91c1c;">+ Tambah Item</button>
+                <label>⏰ Waktu Pengambilan (DD/MM/YYYY HH:MM)</label>
+                <input type="text" id="pickupTimeInput" placeholder="29/11/2026 18:30">
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin: 14px 0 8px;">
+                <label style="margin: 0;">📅 Pilih Tanggal Tutup Buku yang Diambil:</label>
+                <button type="button" class="btn btn-outline btn-sm" onclick="toggleSelectAllUncollected()">☑️ Pilih Semua</button>
+            </div>
+
+            <div id="uncollectedChecklistContainer"></div>
+
+            <div class="summary-strip" style="background: #f0fdf4; border-color: #86efac;">
+                <div>
+                    <span style="color: #166534;">Total Permen (Fisik) Diambil</span>
+                    <strong id="pickupTotalPhysPreview" style="color: #15803d;">Rp 0</strong>
                 </div>
-                <div id="editExpenseRowsContainer"></div>
-                <div class="expense-summary-text" style="text-align: left;">
-                    Total Pengeluaran: <span id="editPreviewDailyExpense">Rp 0</span>
+                <div>
+                    <span style="color: #166534;">Total Parkir Diambil</span>
+                    <strong id="pickupTotalParkPreview" style="color: #047857;">Rp 0</strong>
                 </div>
             </div>
 
-            <div class="form-grid-2">
-                <div class="form-group">
-                    <label>📦 Status Pengambilan</label>
-                    <select id="editIsCollectedSelect" onchange="toggleEditCollectorFields()">
-                        <option value="false">⏳ Belum Diambil</option>
-                        <option value="true">✔ Sudah Diambil</option>
-                    </select>
-                </div>
-                <div class="form-group" id="editCollectorNameGroup" style="display: none;">
-                    <label>👤 Nama Pengambil</label>
-                    <input type="text" id="editCollectorNameInput" placeholder="Contoh: Pak Sentot">
-                </div>
-            </div>
-
-            <!-- WAJIB NAMA KASIR & ALASAN UNTUK AUDIT TRAIL -->
-            <div class="audit-mandatory-box">
-                <div style="font-weight: 800; color: #92400e; font-size: 0.88rem; margin-bottom: 10px;">🛡️ Wajib Diisi (Tercatat Otomatis di Audit Trail)</div>
-                <div class="form-group">
-                    <label>🧑‍💼 Nama Kasir yang Melakukan Edit *</label>
-                    <input type="text" id="editCashierNameInput" placeholder="Masukkan nama lengkap kasir" required>
-                </div>
-                <div class="form-group" style="margin-bottom: 0;">
-                    <label>📝 Alasan Perubahan Data *</label>
-                    <textarea id="editReasonInput" rows="2" placeholder="Contoh: Salah input nominal fisik dan tambahan pengeluaran plastik" required></textarea>
-                </div>
-            </div>
-
-            <div style="display: flex; gap: 10px; margin-top: 18px;">
-                <button type="button" class="btn btn-outline" style="flex: 1;" onclick="document.getElementById('editClosingModal').style.display='none'">Batal</button>
-                <button type="submit" class="btn btn-primary" style="flex: 1;">💾 Simpan Perubahan</button>
-            </div>
-        </form>
+            <button type="button" class="btn btn-wa" onclick="submitBulkPickupAndSendWa()">
+                📲 Konfirmasi Pengambilan & Kirim ke WA Owner (082140784095)
+            </button>
+        </div>
     </div>
-</div>
 
-<!-- ==========================================
-     MODAL HAPUS TUTUP BUKU (WAJIB KASIR + ALASAN)
-     ========================================== -->
-<div class="modal" id="deleteClosingModal">
-    <div class="modal-content" style="max-width: 470px;">
-        <h3 style="color: var(--danger); font-size: 1.2rem; margin-bottom: 6px;">🗑️ Hapus Laporan Tutup Buku</h3>
-        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">Data yang dihapus akan dicatat secara permanen di menu <b>Audit Trail</b>.</p>
-
-        <div id="deleteClosingSummaryBox" style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 12px; font-size: 0.88rem; color: #7f1d1d; margin-bottom: 14px; line-height: 1.5;"></div>
-
-        <form onsubmit="submitDeleteStoreClosing(event)">
-            <input type="hidden" id="deleteClosingId">
-
-            <div class="audit-mandatory-box" style="margin-top: 0;">
-                <div class="form-group">
-                    <label>🧑‍💼 Nama Kasir yang Menghapus *</label>
-                    <input type="text" id="deleteCashierNameInput" placeholder="Masukkan nama lengkap kasir" required>
-                </div>
-                <div class="form-group" style="margin-bottom: 0;">
-                    <label>📝 Alasan Penghapusan Data *</label>
-                    <textarea id="deleteReasonInput" rows="2" placeholder="Contoh: Data terinput ganda pada tanggal yang sama" required></textarea>
-                </div>
-            </div>
-
-            <div style="display: flex; gap: 10px; margin-top: 18px;">
-                <button type="button" class="btn btn-outline" style="flex: 1;" onclick="document.getElementById('deleteClosingModal').style.display='none'">Batal</button>
-                <button type="submit" class="btn btn-danger" style="flex: 1;">🗑️ Hapus Permanen</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-<!-- ==========================================
-     MODAL BATAL / HAPUS AMBIL MASAL (MASTER PIN + ALASAN)
-     ========================================== -->
-<div class="modal" id="cancelPickupModal">
-    <div class="modal-content" style="max-width: 470px;">
-        <h3 style="color: var(--danger); font-size: 1.2rem; margin-bottom: 6px;">🔙 Batalkan Pengambilan Masal</h3>
-        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">Status laporan tutup buku pada periode ini akan dikembalikan menjadi <b>Belum Diambil</b> dan tercatat di Audit Trail.</p>
-
-        <div id="cancelPickupSummaryBox" style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 12px; font-size: 0.88rem; color: #7f1d1d; margin-bottom: 14px; line-height: 1.5;"></div>
-
-        <form onsubmit="submitCancelBulkPickup(event)">
-            <input type="hidden" id="cancelPickupId">
-
-            <div class="audit-mandatory-box" style="margin-top: 0;">
-                <div class="form-group">
-                    <label>🧑‍💼 Nama Kasir / Pengambil yang Membatalkan *</label>
-                    <input type="text" id="cancelPickupActorInput" placeholder="Masukkan nama lengkap" required>
-                </div>
-                <div class="form-group" style="margin-bottom: 0;">
-                    <label>📝 Alasan Pembatalan Pengambilan *</label>
-                    <textarea id="cancelPickupReasonInput" rows="2" placeholder="Contoh: Salah centang tanggal tutup buku" required></textarea>
-                </div>
-            </div>
-
-            <div style="display: flex; gap: 10px; margin-top: 18px;">
-                <button type="button" class="btn btn-outline" style="flex: 1;" onclick="document.getElementById('cancelPickupModal').style.display='none'">Batal</button>
-                <button type="submit" class="btn btn-danger" style="flex: 1;">🔙 Ya, Batalkan Penarikan</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-<!-- ==========================================
-     MODAL AUDIT TRAIL (KHUSUS MASTER PIN)
-     ========================================== -->
-<div class="modal" id="auditTrailModal">
-    <div class="modal-content modal-lg">
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border);">
-            <div>
-                <h3 style="color: var(--primary); font-size: 1.25rem;">🛡️ Audit Trail Aktivitas Toko</h3>
-                <p style="font-size: 0.84rem; color: var(--text-muted);">Catatan otomatis seluruh aksi Edit, Hapus, dan Ambil Masal (Dilindungi Master PIN).</p>
-            </div>
-            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                <select id="auditStoreFilter" onchange="renderAuditTrailTable()" style="width: auto; padding: 8px 12px; font-size: 0.86rem; font-weight: 600;">
-                    <option value="ALL">Semua Titik Toko</option>
+    <!-- TAB 3: RIWAYAT & KIRIM ULANG WA -->
+    <div class="tab-panel" id="panelHistory">
+        <div class="card">
+            <div class="card-title">
+                <span>📋 Riwayat Tutup Buku Toko</span>
+                <select id="historyStoreFilter" onchange="renderHistoryTables()" style="width: auto; padding: 8px 12px; font-size: 0.88rem;">
+                    <option value="all">Semua Toko</option>
                     <option value="AWW Sambi">AWW Sambi</option>
                     <option value="AWW Beji">AWW Beji</option>
                     <option value="AWW Bandung">AWW Bandung</option>
                     <option value="AWW Trenggalek">AWW Trenggalek</option>
                     <option value="AWW Ponorogo">AWW Ponorogo</option>
                 </select>
-                <select id="auditTypeFilter" onchange="renderAuditTrailTable()" style="width: auto; padding: 8px 12px; font-size: 0.86rem; font-weight: 600;">
-                    <option value="ALL">Semua Aktivitas</option>
-                    <option value="EDIT">Edit Data</option>
-                    <option value="DELETE">Hapus Data</option>
-                    <option value="PICKUP">Ambil Masal</option>
-                    <option value="DELETE_PICKUP">Batal Ambil Masal</option>
-                </select>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Toko & Waktu</th>
+                            <th>Omset Komp</th>
+                            <th>Fisik & Parkir</th>
+                            <th>Pengeluaran</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="closingHistoryTableBody"></tbody>
+                </table>
             </div>
         </div>
 
-        <div class="table-responsive" style="max-height: 60vh;">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Waktu Aksi</th>
-                        <th>Toko</th>
-                        <th>Jenis</th>
-                        <th>Nama Kasir / Pelaku</th>
-                        <th>Alasan</th>
-                        <th>Rincian Perubahan / Data</th>
-                    </tr>
-                </thead>
-                <tbody id="auditTrailTableBody">
-                    <tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 20px;">Belum ada catatan audit trail.</td></tr>
-                </tbody>
-            </table>
+        <div class="card">
+            <div class="card-title">
+                <span>📦 Riwayat Pengambilan Permen</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Waktu Ambil</th>
+                            <th>Toko</th>
+                            <th>Periode</th>
+                            <th>Pengambil</th>
+                            <th>Nominal Permen</th>
+                            <th>WA Owner</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pickupHistoryTableBody"></tbody>
+                </table>
+            </div>
         </div>
-
-        <button type="button" class="btn btn-outline btn-block" style="margin-top: 16px;" onclick="document.getElementById('auditTrailModal').style.display='none'">Tutup Audit Trail</button>
     </div>
 </div>
 
-<!-- MODAL LAPORAN WHATSAPP SIAP SALIN -->
-<div class="modal" id="waReportModal">
+<!-- MODAL PENGATURAN NOMOR WA OWNER -->
+<div class="modal" id="ownerWaModal">
+    <div class="modal-content" style="max-width: 380px;">
+        <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--wa-green); margin-bottom: 8px;">📲 Nomor WA Owner Tujuan</h3>
+        <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 14px;">Setiap klik tombol Kirim ke WA akan langsung membuka chat ke nomor ini tanpa memilih kontak manual.</p>
+        <div class="form-group">
+            <label>Nomor WhatsApp Owner</label>
+            <input type="text" id="ownerWaInput" placeholder="082140784095" style="font-weight: 700; text-align: center; font-size: 1.1rem;">
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 16px;">
+            <button type="button" class="btn btn-outline" style="flex: 1;" onclick="document.getElementById('ownerWaModal').style.display='none'">Batal</button>
+            <button type="button" class="btn btn-wa" style="flex: 1;" onclick="saveOwnerWaNumber()">Simpan Nomor</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL EDIT TUTUP BUKU -->
+<div class="modal" id="editModal">
     <div class="modal-content">
-        <h3 id="waModalTitle" style="color: #047857; font-size: 1.2rem; margin-bottom: 4px;">✅ Laporan Tersimpan!</h3>
-        <p id="waModalDesc" style="font-size: 0.85rem; color: var(--text-muted);">Data sudah tersinkron ke aplikasi pusat. Silakan salin atau kirim laporan di bawah ini ke grup WhatsApp:</p>
-        <div class="wa-box" id="waReportTextBox"></div>
-        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-            <button type="button" class="btn btn-primary" style="flex: 1;" onclick="copyWaReportText()">📋 Salin Teks WA</button>
-            <a id="waDirectShareLink" href="#" target="_blank" rel="noopener" class="btn btn-success" style="flex: 1;">📲 Kirim WhatsApp</a>
-        </div>
-        <button type="button" class="btn btn-outline btn-block" style="margin-top: 10px;" onclick="document.getElementById('waReportModal').style.display='none'">Tutup</button>
-    </div>
-</div>
+        <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--primary); margin-bottom: 14px;">✏️ Edit Laporan Tutup Buku</h3>
+        <input type="hidden" id="editRecordId">
 
-<!-- MODAL PENGATURAN PIN UNIK TIAP TOKO (MASTER PIN) -->
-<div class="modal" id="manageStorePinsModal">
-    <div class="modal-content">
-        <h3 style="color: var(--primary); margin-bottom: 6px;">⚙️ Pengaturan PIN Unik Tiap Toko</h3>
-        <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 16px;">Atur PIN login khusus kasir untuk masing-masing titik toko. Perubahan otomatis tersinkron ke seluruh perangkat.</p>
-
-        <div class="form-group">
-            <label>📍 AWW Sambi</label>
-            <input type="text" id="pinCfg_AWW_Sambi" inputmode="numeric" maxlength="6" style="text-align: center; font-weight: 800; letter-spacing: 4px;">
-        </div>
-        <div class="form-group">
-            <label>📍 AWW Beji</label>
-            <input type="text" id="pinCfg_AWW_Beji" inputmode="numeric" maxlength="6" style="text-align: center; font-weight: 800; letter-spacing: 4px;">
-        </div>
-        <div class="form-group">
-            <label>📍 AWW Bandung</label>
-            <input type="text" id="pinCfg_AWW_Bandung" inputmode="numeric" maxlength="6" style="text-align: center; font-weight: 800; letter-spacing: 4px;">
-        </div>
-        <div class="form-group">
-            <label>📍 AWW Trenggalek</label>
-            <input type="text" id="pinCfg_AWW_Trenggalek" inputmode="numeric" maxlength="6" style="text-align: center; font-weight: 800; letter-spacing: 4px;">
-        </div>
-        <div class="form-group">
-            <label>📍 AWW Ponorogo</label>
-            <input type="text" id="pinCfg_AWW_Ponorogo" inputmode="numeric" maxlength="6" style="text-align: center; font-weight: 800; letter-spacing: 4px;">
+        <div class="grid-2">
+            <div class="form-group">
+                <label>Titik Toko</label>
+                <select id="editStoreSelect">
+                    <option value="AWW Sambi">AWW Sambi</option>
+                    <option value="AWW Beji">AWW Beji</option>
+                    <option value="AWW Bandung">AWW Bandung</option>
+                    <option value="AWW Trenggalek">AWW Trenggalek</option>
+                    <option value="AWW Ponorogo">AWW Ponorogo</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Nama Kasir</label>
+                <input type="text" id="editCashierInput">
+            </div>
         </div>
 
-        <div style="display: flex; gap: 10px; margin-top: 20px;">
-            <button type="button" class="btn btn-outline" style="flex: 1;" onclick="document.getElementById('manageStorePinsModal').style.display='none'">Batal</button>
-            <button type="button" class="btn btn-primary" style="flex: 1;" onclick="saveStorePinsConfig()">Simpan PIN Toko</button>
+        <div class="grid-2">
+            <div class="form-group">
+                <label>Debit / EDC (Rp)</label>
+                <input type="text" id="editDebitInput" class="money-input" oninput="formatInputNumber(this)">
+            </div>
+            <div class="form-group">
+                <label>QRIS (Rp)</label>
+                <input type="text" id="editQrisInput" class="money-input" oninput="formatInputNumber(this)">
+            </div>
         </div>
-    </div>
-</div>
 
-<!-- MODAL VERIFIKASI MASTER PIN -->
-<div class="modal" id="masterPinModal">
-    <div class="modal-content" style="max-width: 340px; text-align: center;">
-        <h3 id="masterPinModalTitle" style="color: var(--primary); margin-bottom: 8px;">Verifikasi Master PIN</h3>
-        <p id="masterPinModalDesc" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">Masukkan Master PIN untuk melanjutkan:</p>
-        <input type="password" id="masterPinInput" class="pin-input-box" inputmode="numeric" placeholder="••••" maxlength="6" style="margin-bottom: 16px;" onkeydown="if(event.key==='Enter'){ confirmMasterPinAction(); }">
-        <div style="display: flex; gap: 10px;">
-            <button type="button" class="btn btn-outline" style="flex: 1;" onclick="document.getElementById('masterPinModal').style.display='none'">Batal</button>
-            <button type="button" class="btn btn-primary" style="flex: 1;" onclick="confirmMasterPinAction()">Konfirmasi</button>
+        <div class="grid-2">
+            <div class="form-group">
+                <label>Fisik / Permen (Rp)</label>
+                <input type="text" id="editPhysInput" class="money-input" oninput="formatInputNumber(this)">
+            </div>
+            <div class="form-group">
+                <label>Parkir (Rp)</label>
+                <input type="text" id="editParkInput" class="money-input" oninput="formatInputNumber(this)">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>PIN Verifikasi Edit (PIN Admin Gudang / Master PIN)</label>
+            <input type="password" id="editPinInput" placeholder="••••••" maxlength="6" style="text-align: center; letter-spacing: 6px; font-weight: 800;">
+        </div>
+
+        <div class="form-group">
+            <label>Alasan Koreksi</label>
+            <input type="text" id="editReasonInput" placeholder="Contoh: Koreksi nominal fisik">
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 16px;">
+            <button type="button" class="btn btn-outline" style="flex: 1;" onclick="document.getElementById('editModal').style.display='none'">Batal</button>
+            <button type="button" class="btn btn-primary" style="flex: 1;" onclick="saveEditedRecord()">Simpan Koreksi</button>
         </div>
     </div>
 </div>
 
 <script>
     // ==========================================
-    // KONFIGURASI FIREBASE (SAMA DENGAN PUSAT)
+    // KONFIGURASI FIREBASE & NOMOR WA OWNER
     // ==========================================
     const firebaseConfig = {
         apiKey: "AIzaSyCVJcVrRg4w9xY__bvf_4Lfk0ENQ5X5F8E",
@@ -879,44 +794,77 @@
     const auth = firebase.auth();
     const db = firebase.database();
 
-    const storeNames = ['AWW Sambi', 'AWW Beji', 'AWW Bandung', 'AWW Trenggalek', 'AWW Ponorogo'];
-
-    let storePins = {
-        'AWW Sambi': '1111',
-        'AWW Beji': '2222',
-        'AWW Bandung': '3333',
-        'AWW Trenggalek': '4444',
-        'AWW Ponorogo': '5555'
-    };
-
+    const DEFAULT_OWNER_WA = '082140784095';
+    let ownerWaNumber = localStorage.getItem('aww_owner_wa_number') || DEFAULT_OWNER_WA;
     let masterPin = '9999';
-    let currentLoggedInStore = null;
+    let warehouseAdminPin = '123123';
+
     let storeClosings = [];
     let storeBulkPickups = [];
     let storeAuditLogs = [];
-    let pendingMasterPinAction = null;
-
-    let isClosingsSynced = false;
-    let isPickupsSynced = false;
-    let isAuditsSynced = false;
+    const storeNames = ['AWW Sambi', 'AWW Beji', 'AWW Bandung', 'AWW Trenggalek', 'AWW Ponorogo'];
 
     // ==========================================
-    // HELPER FORMAT ANGKA & TANGGAL
+    // FUNGSI FORMAT & KIRIM LANGSUNG KE WA OWNER
+    // ==========================================
+    function formatWaInternational(rawNumber) {
+        let digits = String(rawNumber || DEFAULT_OWNER_WA).replace(/[^\d]/g, '');
+        if (!digits) digits = '6282140784095';
+        if (digits.startsWith('0')) {
+            digits = '62' + digits.slice(1);
+        } else if (digits.startsWith('8')) {
+            digits = '62' + digits;
+        }
+        return digits;
+    }
+
+    function openWhatsAppOwner(messageText) {
+        const waPhoneIntl = formatWaInternational(ownerWaNumber);
+        const waUrl = `https://wa.me/${waPhoneIntl}?text=${encodeURIComponent(messageText)}`;
+        const newTab = window.open(waUrl, '_blank');
+        if (!newTab || newTab.closed || typeof newTab.closed === 'undefined') {
+            window.location.href = waUrl;
+        }
+    }
+
+    function openOwnerWaSettingModal() {
+        document.getElementById('ownerWaInput').value = ownerWaNumber;
+        document.getElementById('ownerWaModal').style.display = 'flex';
+    }
+
+    function saveOwnerWaNumber() {
+        const val = document.getElementById('ownerWaInput').value.trim();
+        if (!val || val.replace(/[^\d]/g, '').length < 9) {
+            alert('Masukkan nomor WhatsApp yang valid!');
+            return;
+        }
+        ownerWaNumber = val;
+        localStorage.setItem('aww_owner_wa_number', ownerWaNumber);
+        document.getElementById('headerOwnerWaLabel').innerText = ownerWaNumber;
+        document.getElementById('ownerWaModal').style.display = 'none';
+    }
+
+    // ==========================================
+    // HELPER ANGKA & TANGGAL
     // ==========================================
     function formatNumber(num) {
-        return isNaN(num) ? '0' : new Intl.NumberFormat('id-ID').format(num);
+        return isNaN(num) ? '' : new Intl.NumberFormat('id-ID').format(num);
     }
 
     function parseCleanNumber(str) {
         if (!str) return 0;
-        return parseFloat(str.toString().replace(/[^\d]/g, '')) || 0;
+        return parseFloat(String(str).replace(/[^\d]/g, '')) || 0;
     }
 
     function formatRp(num) {
-        return 'Rp ' + formatNumber(Number(num) || 0);
+        return new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
+            maximumFractionDigits: 0
+        }).format(num || 0);
     }
 
-    function onMoneyInput(el) {
+    function formatInputNumber(el) {
         const val = parseCleanNumber(el.value);
         el.value = val > 0 ? formatNumber(val) : '';
     }
@@ -929,208 +877,66 @@
             .replace(/"/g, '&quot;');
     }
 
-    function normalizeStoreName(name) {
-        const raw = String(name || '').trim();
-        const found = storeNames.find(s => s.toLowerCase() === raw.toLowerCase());
-        return found || raw;
-    }
-
-    function normalizeFirebaseList(raw) {
-        if (!raw) return [];
-        return Array.isArray(raw) ? raw.filter(Boolean) : Object.values(raw).filter(Boolean);
-    }
-
-    function isoDateToIndo(isoDateStr) {
-        if (!isoDateStr || !isoDateStr.includes('-')) return '';
-        const p = isoDateStr.split('-');
+    function isoDateToIndo(isoStr) {
+        if (!isoStr || !isoStr.includes('-')) return '';
+        const p = isoStr.split('-');
         return `${p[2].padStart(2, '0')}/${p[1].padStart(2, '0')}/${p[0]}`;
     }
 
-    function indoDateToIso(indoDateStr) {
-        if (!indoDateStr || !indoDateStr.includes('/')) return '';
-        const clean = indoDateStr.trim().split(' ')[0];
-        const p = clean.split('/');
-        if (p.length < 3) return '';
-        return `${p[2]}-${p[1].padStart(2, '0')}-${p[0].padStart(2, '0')}`;
-    }
-
-    function dateTimeLocalToIndo(dtLocalStr) {
-        if (!dtLocalStr || !dtLocalStr.includes('T')) return '';
-        const [dPart, tPart] = dtLocalStr.split('T');
-        return `${isoDateToIndo(dPart)} ${tPart.substring(0, 5)}`;
+    function getCurrentIndoTimestamp() {
+        const now = new Date();
+        const dd = String(now.getDate()).padStart(2, '0');
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const yyyy = now.getFullYear();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const min = String(now.getMinutes()).padStart(2, '0');
+        return `${dd}/${mm}/${yyyy} ${hh}:${min}`;
     }
 
     function parseIndoDateToMs(dateStr) {
-        if (!dateStr || typeof dateStr !== 'string') return 0;
-        const cleanDate = dateStr.trim().split(' ')[0];
-        if (cleanDate.includes('/')) {
-            const p = cleanDate.split('/');
-            if (p.length >= 3) {
-                return new Date(Number(p[2]), Number(p[1]) - 1, Number(p[0])).getTime() || 0;
-            }
-        }
-        return 0;
-    }
-
-    function getCurrentDateTimeLocalValue() {
-        const now = new Date();
-        const yyyy = now.getFullYear();
-        const mm = String(now.getMonth() + 1).padStart(2, '0');
-        const dd = String(now.getDate()).padStart(2, '0');
-        const hh = String(now.getHours()).padStart(2, '0');
-        const min = String(now.getMinutes()).padStart(2, '0');
-        return `${yyyy}-${mm}-${dd}T${hh}:${min}`;
-    }
-
-    function getCurrentIndoTimestamp() {
-        return dateTimeLocalToIndo(getCurrentDateTimeLocalValue());
+        if (!dateStr) return 0;
+        const p = dateStr.trim().split(' ')[0].split('/');
+        if (p.length < 3) return 0;
+        return new Date(Number(p[2]), Number(p[1]) - 1, Number(p[0])).getTime() || 0;
     }
 
     // ==========================================
-    // INISIALISASI FIREBASE & LISTENER DATA
+    // AUTH & SYNC FIREBASE
     // ==========================================
-    function bootstrapFirebaseListeners() {
-        if (!auth.currentUser && auth.signInAnonymously) {
-            auth.signInAnonymously().catch(() => {});
-        }
-
-        db.ref('.info/connected').on('value', snap => {
-            const pill = document.getElementById('firebaseConnBadge');
-            const text = document.getElementById('firebaseConnText');
-            if (!pill || !text) return;
-            if (snap.val() === true) {
-                pill.className = 'conn-pill online';
-                text.innerText = 'Terhubung Pusat';
-            } else {
-                pill.className = 'conn-pill offline';
-                text.innerText = 'Offline / Menyambung...';
-            }
-        });
-
-        db.ref('vaults_data/masterPin').on('value', snap => {
-            if (snap.val()) masterPin = String(snap.val());
-        });
-
-        db.ref('store_pins').on('value', snap => {
-            const val = snap.val();
-            if (val && typeof val === 'object') {
-                storePins = { ...storePins, ...val };
-            }
-        });
-
-        db.ref('store_closings').on('value', snap => {
-            storeClosings = normalizeFirebaseList(snap.val());
-            isClosingsSynced = true;
-            if (currentLoggedInStore) refreshStoreViews();
-        });
-
-        db.ref('store_bulk_pickups').on('value', snap => {
-            storeBulkPickups = normalizeFirebaseList(snap.val());
-            isPickupsSynced = true;
-            if (currentLoggedInStore) renderStorePickupHistory();
-        });
-
-        db.ref('store_audit_logs').on('value', snap => {
-            storeAuditLogs = normalizeFirebaseList(snap.val());
-            isAuditsSynced = true;
-            if (document.getElementById('auditTrailModal').style.display === 'flex') {
-                renderAuditTrailTable();
-            }
-        });
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-        const savedStore = localStorage.getItem('aww_last_selected_store');
-        if (savedStore && storeNames.includes(savedStore)) {
-            document.getElementById('loginStoreSelect').value = savedStore;
-        }
-        bootstrapFirebaseListeners();
-    });
-
-    // ==========================================
-    // LOGIN & LOGOUT BERBASIS PIN UNIK TOKO
-    // ==========================================
-    function handleStorePinLogin(e) {
-        e.preventDefault();
-        const selectedStore = normalizeStoreName(document.getElementById('loginStoreSelect').value);
-        const enteredPin = document.getElementById('loginStorePinInput').value.trim();
-        const expectedPin = String(storePins[selectedStore] || '');
-
-        if (enteredPin === expectedPin || enteredPin === String(masterPin)) {
-            currentLoggedInStore = selectedStore;
-            localStorage.setItem('aww_last_selected_store', selectedStore);
-            document.getElementById('loginError').innerText = '';
-            document.getElementById('loginStorePinInput').value = '';
+    auth.onAuthStateChanged(user => {
+        if (user) {
             document.getElementById('loginCard').style.display = 'none';
             document.getElementById('appContainer').style.display = 'block';
-            initStoreWorkspace();
+            initAppDefaults();
+            listenCloudData();
         } else {
-            document.getElementById('loginError').innerText = `PIN salah untuk ${selectedStore}!`;
-            document.getElementById('loginStorePinInput').value = '';
-            document.getElementById('loginStorePinInput').focus();
+            document.getElementById('loginCard').style.display = 'block';
+            document.getElementById('appContainer').style.display = 'none';
         }
-    }
+    });
 
-    function handleStoreLogout() {
-        currentLoggedInStore = null;
-        document.getElementById('appContainer').style.display = 'none';
-        document.getElementById('loginCard').style.display = 'block';
-        document.getElementById('loginStorePinInput').value = '';
-    }
-
-    function requestMasterPin(title, desc, callback) {
-        document.getElementById('masterPinModalTitle').innerText = title;
-        document.getElementById('masterPinModalDesc').innerText = desc;
-        document.getElementById('masterPinInput').value = '';
-        pendingMasterPinAction = callback;
-        document.getElementById('masterPinModal').style.display = 'flex';
-        setTimeout(() => document.getElementById('masterPinInput').focus(), 100);
-    }
-
-    function confirmMasterPinAction() {
-        const val = document.getElementById('masterPinInput').value.trim();
-        if (val === String(masterPin)) {
-            document.getElementById('masterPinModal').style.display = 'none';
-            if (pendingMasterPinAction) pendingMasterPinAction();
-            pendingMasterPinAction = null;
-        } else {
-            alert('Master PIN salah!');
-            document.getElementById('masterPinInput').value = '';
-        }
-    }
-
-    function requestManageStorePins() {
-        requestMasterPin('Kelola PIN Tiap Toko', 'Masukkan Master PIN pusat untuk membuka pengaturan PIN toko:', () => {
-            document.getElementById('pinCfg_AWW_Sambi').value = storePins['AWW Sambi'] || '1111';
-            document.getElementById('pinCfg_AWW_Beji').value = storePins['AWW Beji'] || '2222';
-            document.getElementById('pinCfg_AWW_Bandung').value = storePins['AWW Bandung'] || '3333';
-            document.getElementById('pinCfg_AWW_Trenggalek').value = storePins['AWW Trenggalek'] || '4444';
-            document.getElementById('pinCfg_AWW_Ponorogo').value = storePins['AWW Ponorogo'] || '5555';
-            document.getElementById('manageStorePinsModal').style.display = 'flex';
+    function handleLogin(e) {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value;
+        const pass = document.getElementById('loginPassword').value;
+        auth.signInWithEmailAndPassword(email, pass).catch(err => {
+            document.getElementById('loginError').innerText = err.message;
         });
     }
 
-    function saveStorePinsConfig() {
-        const updatedPins = {
-            'AWW Sambi': document.getElementById('pinCfg_AWW_Sambi').value.trim() || '1111',
-            'AWW Beji': document.getElementById('pinCfg_AWW_Beji').value.trim() || '2222',
-            'AWW Bandung': document.getElementById('pinCfg_AWW_Bandung').value.trim() || '3333',
-            'AWW Trenggalek': document.getElementById('pinCfg_AWW_Trenggalek').value.trim() || '4444',
-            'AWW Ponorogo': document.getElementById('pinCfg_AWW_Ponorogo').value.trim() || '5555'
-        };
-        storePins = updatedPins;
-        db.ref('store_pins').set(updatedPins).then(() => {
-            document.getElementById('manageStorePinsModal').style.display = 'none';
-            alert('PIN unik untuk 5 titik toko berhasil disimpan!');
-        }).catch(err => {
-            alert('Gagal menyimpan PIN toko: ' + err.message);
-        });
+    function handleLogout() {
+        auth.signOut();
     }
 
-    // ==========================================
-    // WORKSPACE SETELAH LOGIN TOKO
-    // ==========================================
-    function initStoreWorkspace() {
+    function initAppDefaults() {
+        document.getElementById('headerOwnerWaLabel').innerText = ownerWaNumber;
+
+        const savedStore = localStorage.getItem('aww_preferred_store');
+        if (savedStore && storeNames.includes(savedStore)) {
+            document.getElementById('storePointSelect').value = savedStore;
+            document.getElementById('pickupStoreSelect').value = savedStore;
+        }
+
         const now = new Date();
         const yyyy = now.getFullYear();
         const mm = String(now.getMonth() + 1).padStart(2, '0');
@@ -1140,188 +946,169 @@
 
         document.getElementById('closingDateInput').value = `${yyyy}-${mm}-${dd}`;
         document.getElementById('closingTimeInput').value = `${hh}:${min}`;
-        document.getElementById('bulkPickupDateTime').value = `${yyyy}-${mm}-${dd}T${hh}:${min}`;
-        document.getElementById('historyMonthFilter').value = `${yyyy}-${mm}`;
-        document.getElementById('historyStatusFilter').value = 'ALL';
-
-        const savedCashier = localStorage.getItem(`aww_last_cashier_${currentLoggedInStore}`);
-        if (savedCashier) {
-            document.getElementById('closingCashierInput').value = savedCashier;
-        }
-
-        const savedCollector = localStorage.getItem('aww_last_collector');
-        if (savedCollector) {
-            document.getElementById('bulkCollectorName').value = savedCollector;
-        }
+        document.getElementById('pickupTimeInput').value = `${dd}/${mm}/${yyyy} ${hh}:${min}`;
 
         const expContainer = document.getElementById('expenseRowsContainer');
         if (expContainer && expContainer.children.length === 0) {
-            addExpenseRow('expenseRowsContainer');
-        }
-
-        switchTab(1);
-        refreshStoreViews();
-    }
-
-    function switchTab(tabNum) {
-        [1, 2, 3].forEach(num => {
-            document.getElementById(`tabBtn${num}`).className = num === tabNum ? 'nav-tab-btn active' : 'nav-tab-btn';
-            document.getElementById(`tabPanel${num}`).className = num === tabNum ? 'tab-panel active' : 'tab-panel';
-        });
-        if (tabNum === 2) {
-            document.getElementById('bulkPickupDateTime').value = getCurrentDateTimeLocalValue();
-            renderUncollectedTable();
-        } else if (tabNum === 3) {
-            renderStorePickupHistory();
-            renderStoreClosingsHistory();
+            addExpenseRow();
         }
     }
 
-    function refreshStoreViews() {
-        if (!currentLoggedInStore) return;
-        const activeStore = currentLoggedInStore;
+    function savePreferredStore(storeVal) {
+        localStorage.setItem('aww_preferred_store', storeVal);
+        document.getElementById('pickupStoreSelect').value = storeVal;
+    }
 
-        document.getElementById('headerStoreName').innerText = activeStore;
-        document.getElementById('formStoreLabel').innerText = activeStore;
-        document.getElementById('pickupStorePreviewLabel').innerText = activeStore;
-        document.getElementById('historyPickupStoreLabel').innerText = activeStore;
-        document.getElementById('historyClosingStoreLabel').innerText = activeStore;
-
-        const storeItems = storeClosings.filter(i => normalizeStoreName(i.storePoint) === activeStore);
-        const uncollectedItems = storeItems.filter(i => !i.isCollected);
-
-        let totalPermen = 0;
-        let totalParkir = 0;
-        uncollectedItems.forEach(i => {
-            totalPermen += Number(i.physicalCash || 0);
-            totalParkir += Number(i.parking || 0);
+    function listenCloudData() {
+        db.ref('vaults_data').on('value', snap => {
+            const val = snap.val();
+            if (val) {
+                if (val.masterPin) masterPin = String(val.masterPin);
+                if (val.warehouseAdminPin) warehouseAdminPin = String(val.warehouseAdminPin);
+            }
         });
 
-        document.getElementById('statUncollectedPermen').innerText = formatRp(totalPermen);
-        document.getElementById('statUncollectedParkir').innerText = formatRp(totalParkir);
-        document.getElementById('statUncollectedDays').innerText = `${uncollectedItems.length} Hari`;
+        db.ref('store_closings').on('value', snap => {
+            const raw = snap.val();
+            storeClosings = raw ? (Array.isArray(raw) ? raw.filter(Boolean) : Object.values(raw)) : [];
+            renderUncollectedList();
+            renderHistoryTables();
+        });
 
-        renderUncollectedTable();
-        renderStorePickupHistory();
-        renderStoreClosingsHistory();
+        db.ref('store_bulk_pickups').on('value', snap => {
+            const raw = snap.val();
+            storeBulkPickups = raw ? (Array.isArray(raw) ? raw.filter(Boolean) : Object.values(raw)) : [];
+            renderHistoryTables();
+        });
+
+        db.ref('store_audit_logs').on('value', snap => {
+            const raw = snap.val();
+            storeAuditLogs = raw ? (Array.isArray(raw) ? raw.filter(Boolean) : Object.values(raw)) : [];
+        });
+    }
+
+    function switchMainTab(tab) {
+        const tabs = ['closing', 'pickup', 'history'];
+        tabs.forEach(t => {
+            const cap = t.charAt(0).toUpperCase() + t.slice(1);
+            document.getElementById(`tabBtn${cap}`).classList.toggle('active', t === tab);
+            document.getElementById(`panel${cap}`).classList.toggle('active', t === tab);
+        });
+        if (tab === 'pickup') {
+            document.getElementById('pickupTimeInput').value = getCurrentIndoTimestamp();
+            renderUncollectedList();
+        }
+        if (tab === 'history') {
+            renderHistoryTables();
+        }
     }
 
     // ==========================================
-    // FORM TUTUP BUKU HARIAN & HELPER PENGELUARAN
+    // TAB 1: INPUT & FORMAT WA TUTUP BUKU HARIAN
     // ==========================================
-    function addExpenseRow(containerId = 'expenseRowsContainer', name = '', amount = '') {
-        const container = document.getElementById(containerId);
-        if (!container) return;
-        const previewId = containerId === 'editExpenseRowsContainer' ? 'editPreviewDailyExpense' : 'previewDailyExpense';
+    function addExpenseRow(name = '', amount = '') {
+        const container = document.getElementById('expenseRowsContainer');
         const row = document.createElement('div');
         row.className = 'expense-row';
         row.innerHTML = `
-            <input type="text" class="exp-name-input" placeholder="Keperluan (misal: Gaji Parkir)" value="${escapeHtml(name)}">
-            <input type="text" class="exp-amount-input money-input" inputmode="numeric" placeholder="Nominal (Rp)" value="${amount}" oninput="onMoneyInput(this); calculateExpenseTotal('${containerId}', '${previewId}')">
-            <button type="button" class="btn btn-danger btn-sm" onclick="removeExpenseRow(this, '${containerId}', '${previewId}')">✕</button>
+            <input type="text" class="exp-name" placeholder="Keperluan (misal: Gaji Parkir)" value="${escapeHtml(name)}">
+            <input type="text" class="exp-amount" inputmode="numeric" placeholder="Nominal (Rp)" value="${amount}" style="text-align:center; font-weight:700;" oninput="formatInputNumber(this); updateLiveSummary();">
+            <button type="button" class="btn-danger-icon" onclick="removeExpenseRow(this)">✕</button>
         `;
         container.appendChild(row);
-        calculateExpenseTotal(containerId, previewId);
     }
 
-    function removeExpenseRow(btn, containerId = 'expenseRowsContainer', previewId = 'previewDailyExpense') {
-        const container = document.getElementById(containerId);
+    function removeExpenseRow(btn) {
+        const container = document.getElementById('expenseRowsContainer');
         btn.parentElement.remove();
-        if (container && container.children.length === 0) {
-            addExpenseRow(containerId);
-        }
-        calculateExpenseTotal(containerId, previewId);
+        if (container.children.length === 0) addExpenseRow();
+        updateLiveSummary();
     }
 
-    function calculateExpenseTotal(containerId = 'expenseRowsContainer', previewId = 'previewDailyExpense') {
-        const container = document.getElementById(containerId);
-        const previewEl = document.getElementById(previewId);
-        if (!container || !previewEl) return;
-        let totalExp = 0;
-        container.querySelectorAll('.exp-amount-input').forEach(inp => {
-            totalExp += parseCleanNumber(inp.value);
+    function collectExpenseData() {
+        const container = document.getElementById('expenseRowsContainer');
+        const parts = [];
+        let total = 0;
+        container.querySelectorAll('.expense-row').forEach(row => {
+            const name = row.querySelector('.exp-name').value.trim();
+            const amt = parseCleanNumber(row.querySelector('.exp-amount').value);
+            if (amt > 0) {
+                const label = name || 'Pengeluaran Toko';
+                parts.push(`${label} (Rp ${formatNumber(amt)})`);
+                total += amt;
+            }
         });
-        previewEl.innerText = formatRp(totalExp);
-    }
-
-    function collectExpenseDataFromContainer(containerId) {
-        const container = document.getElementById(containerId);
-        const expParts = [];
-        let expenseTotal = 0;
-        if (container) {
-            container.querySelectorAll('.expense-row').forEach(row => {
-                const name = row.querySelector('.exp-name-input').value.trim();
-                const amt = parseCleanNumber(row.querySelector('.exp-amount-input').value);
-                if (amt > 0) {
-                    const label = name || 'Pengeluaran Toko';
-                    expParts.push(`${label} (Rp ${formatNumber(amt)})`);
-                    expenseTotal += amt;
-                }
-            });
-        }
         return {
-            expenseDesc: expParts.length > 0 ? expParts.join(' | ') : '-',
-            expenseTotal
+            expenseDesc: parts.length > 0 ? parts.join(' | ') : '-',
+            expenseTotal: total,
+            expenseLines: parts
         };
     }
 
-    function saveStoreClosing(e) {
-        e.preventDefault();
-        if (!currentLoggedInStore) return;
-        if (!isClosingsSynced) {
-            alert('Data server masih dimuat, tunggu sebentar lalu coba simpan kembali.');
+    function updateLiveSummary() {
+        const debit = parseCleanNumber(document.getElementById('debitInput').value);
+        const qris = parseCleanNumber(document.getElementById('qrisInput').value);
+        const phys = parseCleanNumber(document.getElementById('physicalCashInput').value);
+        const park = parseCleanNumber(document.getElementById('parkingInput').value);
+        const { expenseTotal } = collectExpenseData();
+
+        document.getElementById('liveOmsetPreview').innerText = formatRp(debit + qris + phys);
+        document.getElementById('liveTunaiPreview').innerText = formatRp(phys + park);
+        document.getElementById('liveExpenseTotal').innerText = formatRp(expenseTotal);
+    }
+
+    function buildDailyClosingWaMessage(record) {
+        const omsetKomp = (record.debit || 0) + (record.qris || 0) + (record.physicalCash || 0);
+        const totalTunai = (record.physicalCash || 0) + (record.parking || 0);
+        const expText = record.expenseDesc && record.expenseDesc !== '-'
+            ? `${record.expenseDesc}\n   • *Total Pengeluaran:* ${formatRp(record.expenseTotal || 0)}`
+            : 'Tidak ada (-)';
+
+        return [
+            `*LAPORAN TUTUP BUKU HARIAN*`,
+            `🏪 *Toko:* ${record.storePoint}`,
+            `📅 *Tanggal:* ${record.date} (${record.time})`,
+            `🧑‍💼 *Kasir:* ${record.cashierName || '-'}`,
+            ``,
+            `📊 *RINCIAN PENDAPATAN:*`,
+            `• Debit / EDC: ${formatRp(record.debit || 0)}`,
+            `• QRIS: ${formatRp(record.qris || 0)}`,
+            `• Fisik / Permen: ${formatRp(record.physicalCash || 0)}`,
+            `💰 *Total Omset Komputer:* ${formatRp(omsetKomp)}`,
+            `🅿️ *Pendapatan Parkir:* ${formatRp(record.parking || 0)}`,
+            `💵 *Total Tunai di Toko (Fisik + Parkir):* ${formatRp(totalTunai)}`,
+            ``,
+            `💸 *PENGELUARAN TOKO:*`,
+            `${expText}`
+        ].join('\n');
+    }
+
+    function submitStoreClosing(e, sendToWaOwner) {
+        if (e) e.preventDefault();
+
+        const storePoint = document.getElementById('storePointSelect').value;
+        const cashierName = document.getElementById('cashierNameInput').value.trim();
+        const isoDate = document.getElementById('closingDateInput').value;
+        const time = document.getElementById('closingTimeInput').value || '21:00';
+
+        if (!cashierName || !isoDate) {
+            alert('Nama Kasir dan Tanggal wajib diisi!');
             return;
         }
-
-        const storePoint = currentLoggedInStore;
-        const isoDate = document.getElementById('closingDateInput').value;
-        const timeStr = document.getElementById('closingTimeInput').value || '21:00';
-        const cashierName = document.getElementById('closingCashierInput').value.trim();
-        const indoDate = isoDateToIndo(isoDate);
 
         const debit = parseCleanNumber(document.getElementById('debitInput').value);
         const qris = parseCleanNumber(document.getElementById('qrisInput').value);
-        const physicalCash = parseCleanNumber(document.getElementById('physInput').value);
+        const physicalCash = parseCleanNumber(document.getElementById('physicalCashInput').value);
         const parking = parseCleanNumber(document.getElementById('parkingInput').value);
         const computerOmset = debit + qris + physicalCash;
-
-        if (!indoDate) {
-            alert('Tanggal tutup buku wajib diisi!');
-            return;
-        }
-        if (!cashierName) {
-            alert('Nama kasir pelapor wajib diisi!');
-            document.getElementById('closingCashierInput').focus();
-            return;
-        }
-        if (computerOmset <= 0 && parking <= 0) {
-            alert('Isi minimal salah satu nominal omset atau parkir!');
-            return;
-        }
-
-        // Cek duplikat tanggal di toko yang sama
-        const existingSameDate = storeClosings.filter(
-            i => normalizeStoreName(i.storePoint) === storePoint && String(i.date).trim() === indoDate
-        );
-        if (existingSameDate.length > 0) {
-            const prev = existingSameDate[existingSameDate.length - 1];
-            const ok = confirm(
-                `Perhatian: ${storePoint} sudah memiliki laporan tutup buku pada tanggal ${indoDate} ` +
-                `(Fisik: ${formatRp(prev.physicalCash || 0)}, QRIS: ${formatRp(prev.qris || 0)}, Debit: ${formatRp(prev.debit || 0)}).\n\n` +
-                `Klik OK jika ingin menambah laporan shift baru, atau Batal untuk mengedit data yang sudah ada di menu Riwayat.`
-            );
-            if (!ok) return;
-        }
-
-        localStorage.setItem(`aww_last_cashier_${storePoint}`, cashierName);
-        const { expenseDesc, expenseTotal } = collectExpenseDataFromContainer('expenseRowsContainer');
+        const { expenseDesc, expenseTotal } = collectExpenseData();
 
         const newRecord = {
             id: Date.now(),
             storePoint,
-            date: indoDate,
-            time: timeStr,
             cashierName,
+            date: isoDateToIndo(isoDate),
+            time,
             debit,
             qris,
             physicalCash,
@@ -1332,812 +1119,347 @@
             isCollected: false,
             collectorName: '',
             collectedAt: '',
-            bulkPickupId: ''
+            pickupTime: ''
         };
 
-        const saveBtn = document.getElementById('btnSaveClosing');
-        saveBtn.disabled = true;
-        saveBtn.innerText = '⏳ Menyimpan ke Pusat...';
-
-        db.ref('store_closings').transaction(currentRaw => {
-            const list = normalizeFirebaseList(currentRaw);
-            list.push(newRecord);
-            return list;
-        }).then(() => {
+        const updatedClosings = [...storeClosings, newRecord];
+        db.ref('store_closings').set(updatedClosings).then(() => {
             document.getElementById('debitInput').value = '';
             document.getElementById('qrisInput').value = '';
-            document.getElementById('physInput').value = '';
+            document.getElementById('physicalCashInput').value = '';
             document.getElementById('parkingInput').value = '';
             document.getElementById('expenseRowsContainer').innerHTML = '';
-            addExpenseRow('expenseRowsContainer');
-            showWaClosingModal(newRecord);
+            addExpenseRow();
+            updateLiveSummary();
+
+            if (sendToWaOwner) {
+                const msg = buildDailyClosingWaMessage(newRecord);
+                openWhatsAppOwner(msg);
+            } else {
+                alert('Data tutup buku berhasil disimpan!');
+            }
         }).catch(err => {
-            alert('Gagal menyimpan ke server: ' + err.message);
-        }).finally(() => {
-            saveBtn.disabled = false;
-            saveBtn.innerText = '💾 Simpan Tutup Buku Harian';
+            alert('Gagal menyimpan data: ' + err.message);
         });
     }
 
     // ==========================================
-    // AMBIL MASAL PERMEN (PENARIKAN RUTIN)
+    // TAB 2: PENGAMBILAN PERMEN & KIRIM WA OWNER
     // ==========================================
-    function renderUncollectedTable() {
-        if (!currentLoggedInStore) return;
-        const activeStore = currentLoggedInStore;
-        const tbody = document.getElementById('uncollectedClosingsBody');
-        if (!tbody) return;
+    function renderUncollectedList() {
+        const container = document.getElementById('uncollectedChecklistContainer');
+        if (!container) return;
 
+        const store = document.getElementById('pickupStoreSelect').value;
         const uncollected = storeClosings
-            .filter(i => normalizeStoreName(i.storePoint) === activeStore && !i.isCollected)
+            .filter(item => item && item.storePoint === store && !item.isCollected)
             .sort((a, b) => parseIndoDateToMs(a.date) - parseIndoDateToMs(b.date));
 
         if (uncollected.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted); padding: 20px;">Semua laporan tutup buku di ${escapeHtml(activeStore)} sudah diambil.</td></tr>`;
-            updatePickupSelectionSummary();
+            container.innerHTML = `<div style="padding: 18px; text-align: center; background: #f8fafc; border-radius: 10px; color: var(--text-muted); font-size: 0.9rem;">
+                ✅ Tidak ada setoran permen yang tertahan di <b>${escapeHtml(store)}</b>.
+            </div>`;
+            recalculateSelectedPickupTotals();
             return;
         }
 
-        tbody.innerHTML = '';
+        container.innerHTML = '';
         uncollected.forEach(item => {
-            tbody.innerHTML += `
-                <tr>
-                    <td style="text-align: center;">
-                        <input type="checkbox" class="pickup-item-checkbox"
-                            data-id="${item.id}"
-                            data-date="${escapeHtml(item.date)}"
-                            data-phys="${Number(item.physicalCash || 0)}"
-                            data-park="${Number(item.parking || 0)}"
-                            checked
-                            onchange="updatePickupSelectionSummary()">
-                    </td>
-                    <td><b>${escapeHtml(item.date)}</b> <span style="color: var(--text-muted); font-size: 0.82rem;">(${escapeHtml(item.time || '')})</span></td>
-                    <td class="nominal-center" style="font-weight: 700; color: #047857;">${formatRp(item.physicalCash || 0)}</td>
-                    <td class="nominal-center" style="color: var(--success); font-weight: 600;">${formatRp(item.parking || 0)}</td>
-                </tr>
+            container.innerHTML += `
+                <label class="pickup-item-card selected" id="pickupCard_${item.id}">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" class="pickup-checkbox" value="${item.id}" data-phys="${item.physicalCash || 0}" data-park="${item.parking || 0}" data-date="${escapeHtml(item.date)}" checked onchange="onPickupCheckboxChange(${item.id}, this.checked)">
+                        <div>
+                            <div style="font-weight: 700; color: var(--text-main);">📅 ${escapeHtml(item.date)} <span style="font-weight: 500; color: var(--text-muted);">(${escapeHtml(item.time || '')})</span></div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">Kasir: ${escapeHtml(item.cashierName || '-')}</div>
+                        </div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-weight: 800; color: #15803d;">${formatRp(item.physicalCash || 0)}</div>
+                        <div style="font-size: 0.78rem; color: #047857;">Parkir: ${formatRp(item.parking || 0)}</div>
+                    </div>
+                </label>
             `;
         });
-
-        document.getElementById('masterCheckUncollected').checked = true;
-        updatePickupSelectionSummary();
+        recalculateSelectedPickupTotals();
     }
 
-    function toggleSelectAllUncollected(forceState) {
-        const masterCb = document.getElementById('masterCheckUncollected');
-        const targetState = typeof forceState === 'boolean' ? forceState : !masterCb.checked;
-        masterCb.checked = targetState;
-        document.querySelectorAll('.pickup-item-checkbox').forEach(cb => {
-            cb.checked = targetState;
+    function onPickupCheckboxChange(id, checked) {
+        const card = document.getElementById(`pickupCard_${id}`);
+        if (card) card.classList.toggle('selected', checked);
+        recalculateSelectedPickupTotals();
+    }
+
+    function toggleSelectAllUncollected() {
+        const boxes = Array.from(document.querySelectorAll('.pickup-checkbox'));
+        if (boxes.length === 0) return;
+        const allChecked = boxes.every(b => b.checked);
+        boxes.forEach(b => {
+            b.checked = !allChecked;
+            onPickupCheckboxChange(b.value, b.checked);
         });
-        updatePickupSelectionSummary();
     }
 
-    function updatePickupSelectionSummary() {
-        const checkedBoxes = Array.from(document.querySelectorAll('.pickup-item-checkbox:checked'));
-        if (checkedBoxes.length === 0) {
-            document.getElementById('previewPickupPeriod').innerText = '-';
-            document.getElementById('previewPickupCount').innerText = '0 Hari';
-            document.getElementById('previewPickupPermen').innerText = 'Rp 0';
-            document.getElementById('previewPickupParkir').innerText = 'Rp 0';
-            return;
-        }
-
-        let totalPermen = 0;
-        let totalParkir = 0;
-        const dates = [];
-
-        checkedBoxes.forEach(cb => {
-            totalPermen += Number(cb.dataset.phys || 0);
-            totalParkir += Number(cb.dataset.park || 0);
-            if (cb.dataset.date) dates.push(cb.dataset.date);
+    function recalculateSelectedPickupTotals() {
+        let physSum = 0;
+        let parkSum = 0;
+        document.querySelectorAll('.pickup-checkbox:checked').forEach(cb => {
+            physSum += Number(cb.dataset.phys || 0);
+            parkSum += Number(cb.dataset.park || 0);
         });
-
-        dates.sort((a, b) => parseIndoDateToMs(a) - parseIndoDateToMs(b));
-        const firstDate = dates[0];
-        const lastDate = dates[dates.length - 1];
-        const periodText = firstDate === lastDate ? firstDate : `${firstDate} s/d ${lastDate}`;
-
-        document.getElementById('previewPickupPeriod').innerText = periodText;
-        document.getElementById('previewPickupCount').innerText = `${checkedBoxes.length} Laporan`;
-        document.getElementById('previewPickupPermen').innerText = formatRp(totalPermen);
-        document.getElementById('previewPickupParkir').innerText = formatRp(totalParkir);
+        document.getElementById('pickupTotalPhysPreview').innerText = formatRp(physSum);
+        document.getElementById('pickupTotalParkPreview').innerText = formatRp(parkSum);
     }
 
-    function processBulkPickup() {
-        if (!currentLoggedInStore) return;
-        if (!isClosingsSynced || !isPickupsSynced) {
-            alert('Data server masih disinkronkan, tunggu sebentar...');
-            return;
-        }
+    function buildPickupWaMessage(pickupRecord) {
+        return [
+            `*PENGAMBILAN PERMEN*`,
+            `🏪 *Toko:* ${pickupRecord.storePoint}`,
+            `👤 *Pengambil:* ${pickupRecord.collectorName}`,
+            `💰 *Nominal Permen:* ${formatRp(pickupRecord.physAmount)}`,
+            `🅿️ *Nominal Parkir:* ${formatRp(pickupRecord.parkAmount)}`,
+            `📅 *Periode Permen:* ${pickupRecord.periodText}`,
+            `⏰ *Waktu Ambil:* ${pickupRecord.pickupTime}`
+        ].join('\n');
+    }
 
-        const storePoint = currentLoggedInStore;
-        const collectorName = document.getElementById('bulkCollectorName').value.trim();
-        const dtLocal = document.getElementById('bulkPickupDateTime').value;
-        const pickupTimeStr = dateTimeLocalToIndo(dtLocal);
-
-        const checkedBoxes = Array.from(document.querySelectorAll('.pickup-item-checkbox:checked'));
+    function submitBulkPickupAndSendWa() {
+        const storePoint = document.getElementById('pickupStoreSelect').value;
+        const collectorName = document.getElementById('pickupCollectorInput').value.trim();
+        const pickupTime = document.getElementById('pickupTimeInput').value.trim() || getCurrentIndoTimestamp();
+        const checkedBoxes = Array.from(document.querySelectorAll('.pickup-checkbox:checked'));
 
         if (!collectorName) {
-            alert('Nama pengambil wajib diisi (contoh: Pak Sentot)!');
-            document.getElementById('bulkCollectorName').focus();
-            return;
-        }
-        if (!pickupTimeStr) {
-            alert('Waktu pengambilan wajib diisi!');
+            alert('Nama Pengambil wajib diisi!');
+            document.getElementById('pickupCollectorInput').focus();
             return;
         }
         if (checkedBoxes.length === 0) {
-            alert('Pilih minimal satu tanggal tutup buku yang akan diambil!');
+            alert('Pilih minimal 1 tanggal tutup buku yang diambil!');
             return;
         }
 
-        localStorage.setItem('aww_last_collector', collectorName);
+        const selectedIds = checkedBoxes.map(cb => Number(cb.value));
+        const datesList = checkedBoxes.map(cb => cb.dataset.date).filter(Boolean).sort((a, b) => parseIndoDateToMs(a) - parseIndoDateToMs(b));
+        const startDate = datesList[0];
+        const endDate = datesList[datesList.length - 1];
+        const periodText = startDate === endDate ? startDate : `${startDate} s/d ${endDate}`;
 
-        const selectedIds = checkedBoxes.map(cb => Number(cb.dataset.id));
-        const bulkPickupId = Date.now();
-        let finalizedBatch = null;
-
-        const btn = document.getElementById('btnProcessPickup');
-        btn.disabled = true;
-        btn.innerText = '⏳ Memproses Pengambilan...';
-
-        db.ref('store_closings').transaction(currentRaw => {
-            const list = normalizeFirebaseList(currentRaw);
-            const validTargets = list.filter(
-                item => selectedIds.includes(Number(item.id)) && !item.isCollected
-            );
-            if (validTargets.length === 0) {
-                return;
-            }
-
-            const datesList = [];
-            let totalPermen = 0;
-            let totalParkir = 0;
-            const actualIds = [];
-
-            validTargets.forEach(item => {
-                actualIds.push(Number(item.id));
-                totalPermen += Number(item.physicalCash || 0);
-                totalParkir += Number(item.parking || 0);
-                if (item.date) datesList.push(item.date);
-            });
-
-            datesList.sort((a, b) => parseIndoDateToMs(a) - parseIndoDateToMs(b));
-            const startDate = datesList[0];
-            const endDate = datesList[datesList.length - 1];
-            const periodText = startDate === endDate ? startDate : `${startDate} s/d ${endDate}`;
-
-            finalizedBatch = {
-                id: bulkPickupId,
-                source: 'store_app_bulk',
-                storePoint: storePoint,
-                collectorName: collectorName,
-                startDate: startDate,
-                endDate: endDate,
-                periodText: periodText,
-                datesList: datesList,
-                datesCount: datesList.length,
-                pickupTime: pickupTimeStr,
-                physAmount: totalPermen,
-                parkAmount: totalParkir,
-                collectedClosingIds: actualIds
-            };
-
-            return list.map(item => {
-                if (actualIds.includes(Number(item.id))) {
-                    return {
-                        ...item,
-                        isCollected: true,
-                        collectorName: collectorName,
-                        collectedAt: pickupTimeStr,
-                        pickupTime: pickupTimeStr,
-                        bulkPickupId: bulkPickupId
-                    };
-                }
-                return item;
-            });
-        }).then(txResult => {
-            if (!txResult.committed || !finalizedBatch) {
-                alert('Data tutup buku yang dipilih sudah ditarik oleh perangkat lain.');
-                return;
-            }
-
-            const newAuditLog = {
-                id: bulkPickupId + 1,
-                time: pickupTimeStr,
-                storePoint: storePoint,
-                actionType: 'PICKUP',
-                cashierName: collectorName,
-                reason: 'Penarikan rutin permen toko',
-                details: `Ambil Masal (${finalizedBatch.periodText}) | Pengambil: ${collectorName} | Nominal Permen: ${formatRp(finalizedBatch.physAmount)} | Parkir: ${formatRp(finalizedBatch.parkAmount)}`
-            };
-
-            return Promise.all([
-                db.ref('store_bulk_pickups').transaction(raw => {
-                    const arr = normalizeFirebaseList(raw);
-                    arr.push(finalizedBatch);
-                    return arr;
-                }),
-                db.ref('store_audit_logs').transaction(raw => {
-                    const arr = normalizeFirebaseList(raw);
-                    arr.push(newAuditLog);
-                    return arr;
-                })
-            ]).then(() => {
-                showWaPickupModal(finalizedBatch);
-            });
-        }).catch(err => {
-            alert('Gagal menyimpan pengambilan massal: ' + err.message);
-        }).finally(() => {
-            btn.disabled = false;
-            btn.innerText = '✅ Simpan Ambil Masal & Buat Laporan WA';
+        let physAmount = 0;
+        let parkAmount = 0;
+        checkedBoxes.forEach(cb => {
+            physAmount += Number(cb.dataset.phys || 0);
+            parkAmount += Number(cb.dataset.park || 0);
         });
-    }
 
-    // ==========================================
-    // GENERATOR & MODAL LAPORAN WHATSAPP
-    // ==========================================
-    function buildWaClosingMessage(record) {
-        const cashierLine = record.cashierName ? `🧑‍💼 *Kasir:* ${record.cashierName}\n` : '';
-        return `*LAPORAN TUTUP BUKU HARIAN*\n\n` +
-               `🏪 *Toko:* ${normalizeStoreName(record.storePoint)}\n` +
-               `📅 *Tanggal:* ${record.date} (${record.time || '-'})\n` +
-               cashierLine +
-               `💳 *Debit / EDC:* ${formatRp(record.debit || 0)}\n` +
-               `📱 *QRIS:* ${formatRp(record.qris || 0)}\n` +
-               `💵 *Fisik (Permen):* ${formatRp(record.physicalCash || 0)}\n` +
-               `📊 *Total Omset:* ${formatRp(record.computerOmset || 0)}\n` +
-               `💸 *Pengeluaran:* ${record.expenseDesc || '-'}\n` +
-               `🅿️ *Parkir:* ${formatRp(record.parking || 0)}`;
-    }
-
-    function showWaClosingModal(record) {
-        const waText = buildWaClosingMessage(record);
-        document.getElementById('waModalTitle').innerText = '✅ Tutup Buku Tersimpan!';
-        document.getElementById('waModalDesc').innerText = 'Laporan tutup buku harian sudah masuk ke pusat. Salin atau kirim ke grup WhatsApp jika diperlukan:';
-        document.getElementById('waReportTextBox').innerText = waText;
-        document.getElementById('waDirectShareLink').href = `https://wa.me/?text=${encodeURIComponent(waText)}`;
-        document.getElementById('waReportModal').style.display = 'flex';
-    }
-
-    function showWaClosingModalById(id) {
-        const item = storeClosings.find(i => Number(i.id) === Number(id));
-        if (!item) return;
-        showWaClosingModal(item);
-        document.getElementById('waModalTitle').innerText = `📋 Laporan Tutup Buku (${item.date})`;
-    }
-
-    function buildWaPickupMessage(record) {
-        const periodStr = record.periodText || (record.startDate && record.endDate ? `${record.startDate} s/d ${record.endDate}` : '-');
-        return `*PENGAMBILAN PERMEN*\n\n` +
-               `🏪 *Toko:* ${normalizeStoreName(record.storePoint)}\n` +
-               `📦 *Jenis:* Ambil Masal (Penarikan Rutin)\n` +
-               `👤 *Pengambil:* ${record.collectorName || '-'}\n` +
-               `💰 *Nominal Permen:* ${formatRp(record.physAmount || 0)}\n` +
-               `📅 *Periode Permen:* ${periodStr}\n` +
-               `⏰ *Waktu Ambil:* ${record.pickupTime || '-'}`;
-    }
-
-    function showWaPickupModal(record) {
-        const waText = buildWaPickupMessage(record);
-        document.getElementById('waModalTitle').innerText = '✅ Pengambilan Tersimpan!';
-        document.getElementById('waModalDesc').innerText = 'Data sudah masuk ke aplikasi pusat. Silakan salin atau kirim laporan di bawah ini ke grup WhatsApp:';
-        document.getElementById('waReportTextBox').innerText = waText;
-        document.getElementById('waDirectShareLink').href = `https://wa.me/?text=${encodeURIComponent(waText)}`;
-        document.getElementById('waReportModal').style.display = 'flex';
-    }
-
-    function showWaPickupModalById(id) {
-        const rec = storeBulkPickups.find(p => Number(p.id) === Number(id));
-        if (!rec) return;
-        showWaPickupModal(rec);
-        document.getElementById('waModalTitle').innerText = '📋 Laporan Pengambilan Permen';
-    }
-
-    function copyWaReportText() {
-        const text = document.getElementById('waReportTextBox').innerText;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(() => {
-                alert('Laporan WA berhasil disalin!');
-            });
-        } else {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
-            alert('Laporan WA berhasil disalin!');
-        }
-    }
-
-    // ==========================================
-    // RENDER TAB RIWAYAT TOKO & BATAL AMBIL MASAL
-    // ==========================================
-    function renderStorePickupHistory() {
-        if (!currentLoggedInStore) return;
-        const activeStore = currentLoggedInStore;
-        const tbody = document.getElementById('storePickupHistoryBody');
-        if (!tbody) return;
-
-        const filtered = storeBulkPickups
-            .filter(p => normalizeStoreName(p.storePoint) === activeStore)
-            .slice()
-            .sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
-
-        if (filtered.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 18px;">Belum ada riwayat pengambilan massal di ${escapeHtml(activeStore)}.</td></tr>`;
-            return;
-        }
-
-        tbody.innerHTML = '';
-        filtered.forEach(rec => {
-            const periodStr = rec.periodText || (rec.startDate && rec.endDate ? `${rec.startDate} s/d ${rec.endDate}` : '-');
-            tbody.innerHTML += `
-                <tr>
-                    <td><b>${escapeHtml(rec.pickupTime || '-')}</b></td>
-                    <td><span class="badge badge-info">${escapeHtml(periodStr)}</span></td>
-                    <td><b>${escapeHtml(rec.collectorName || '-')}</b></td>
-                    <td class="nominal-center" style="font-weight: 800; color: #047857;">${formatRp(rec.physAmount || 0)}</td>
-                    <td style="text-align: center;">
-                        <div class="action-btn-group">
-                            <button type="button" class="btn btn-outline btn-sm" onclick="showWaPickupModalById(${rec.id})">📋 Teks WA</button>
-                            <button type="button" class="btn btn-outline btn-sm" style="color: var(--danger); border-color: #fecaca;" onclick="requestCancelBulkPickup(${rec.id})">🗑️ Batal</button>
-                        </div>
-                    </td>
-                </tr>
-            `;
-        });
-    }
-
-    function requestCancelBulkPickup(pickupId) {
-        const rec = storeBulkPickups.find(p => Number(p.id) === Number(pickupId));
-        if (!rec) return;
-
-        requestMasterPin(
-            'Batalkan Pengambilan Masal',
-            'Masukkan Master PIN pusat untuk membatalkan sesi pengambilan ini:',
-            () => {
-                const periodStr = rec.periodText || (rec.startDate && rec.endDate ? `${rec.startDate} s/d ${rec.endDate}` : '-');
-                document.getElementById('cancelPickupId').value = rec.id;
-                document.getElementById('cancelPickupActorInput').value = '';
-                document.getElementById('cancelPickupReasonInput').value = '';
-                document.getElementById('cancelPickupSummaryBox').innerHTML = `
-                    <b>Toko:</b> ${escapeHtml(normalizeStoreName(rec.storePoint))}<br>
-                    <b>Waktu Ambil:</b> ${escapeHtml(rec.pickupTime || '-')}<br>
-                    <b>Periode Permen:</b> ${escapeHtml(periodStr)}<br>
-                    <b>Pengambil:</b> ${escapeHtml(rec.collectorName || '-')}<br>
-                    <b>Nominal Permen:</b> ${formatRp(rec.physAmount || 0)}
-                `;
-                document.getElementById('cancelPickupModal').style.display = 'flex';
-            }
-        );
-    }
-
-    function submitCancelBulkPickup(e) {
-        e.preventDefault();
-        const pickupId = Number(document.getElementById('cancelPickupId').value);
-        const targetBatch = storeBulkPickups.find(p => Number(p.id) === pickupId);
-        if (!targetBatch) return;
-
-        const actorName = document.getElementById('cancelPickupActorInput').value.trim();
-        const reason = document.getElementById('cancelPickupReasonInput').value.trim();
-        if (!actorName || !reason) {
-            alert('Nama pelaku dan alasan pembatalan wajib diisi!');
-            return;
-        }
-
-        const linkedIds = Array.isArray(targetBatch.collectedClosingIds)
-            ? targetBatch.collectedClosingIds.map(Number)
-            : [];
-        const periodStr = targetBatch.periodText || `${targetBatch.startDate || '-'} s/d ${targetBatch.endDate || '-'}`;
-        const nowTs = getCurrentIndoTimestamp();
-
-        const auditEntry = {
-            id: Date.now(),
-            time: nowTs,
-            storePoint: normalizeStoreName(targetBatch.storePoint),
-            actionType: 'DELETE_PICKUP',
-            cashierName: actorName,
-            reason: reason,
-            details: `Batal Ambil Masal (${periodStr}) | Pengambil Awal: ${targetBatch.collectorName || '-'} | Nominal: ${formatRp(targetBatch.physAmount || 0)}`
+        const batchId = Date.now();
+        const pickupRecord = {
+            id: batchId,
+            source: 'store_app_pickup',
+            storePoint,
+            collectorName,
+            startDate,
+            endDate,
+            periodText,
+            datesList,
+            datesCount: new Set(datesList).size,
+            pickupTime,
+            physAmount,
+            parkAmount,
+            collectedClosingIds: selectedIds
         };
 
+        const updatedClosings = storeClosings.map(item => {
+            if (selectedIds.includes(Number(item.id))) {
+                return {
+                    ...item,
+                    isCollected: true,
+                    collectorName,
+                    collectedAt: pickupTime,
+                    pickupTime,
+                    bulkPickupId: batchId
+                };
+            }
+            return item;
+        });
+
+        const updatedPickups = [...storeBulkPickups, pickupRecord];
+
         Promise.all([
-            db.ref('store_closings').transaction(raw => {
-                const list = normalizeFirebaseList(raw);
-                return list.map(item => {
-                    if (Number(item.bulkPickupId) === pickupId || linkedIds.includes(Number(item.id))) {
-                        return {
-                            ...item,
-                            isCollected: false,
-                            collectorName: '',
-                            collectedAt: '',
-                            pickupTime: '',
-                            bulkPickupId: ''
-                        };
-                    }
-                    return item;
-                });
-            }),
-            db.ref('store_bulk_pickups').transaction(raw => {
-                const list = normalizeFirebaseList(raw);
-                return list.filter(p => Number(p.id) !== pickupId);
-            }),
-            db.ref('store_audit_logs').transaction(raw => {
-                const list = normalizeFirebaseList(raw);
-                list.push(auditEntry);
-                return list;
-            })
+            db.ref('store_closings').set(updatedClosings),
+            db.ref('store_bulk_pickups').set(updatedPickups)
         ]).then(() => {
-            document.getElementById('cancelPickupModal').style.display = 'none';
-            alert('Pengambilan masal dibatalkan. Data tutup buku kembali berstatus Belum Diambil dan tercatat di Audit Trail!');
+            const msg = buildPickupWaMessage(pickupRecord);
+            openWhatsAppOwner(msg);
         }).catch(err => {
-            alert('Gagal membatalkan pengambilan: ' + err.message);
+            alert('Gagal menyimpan pengambilan: ' + err.message);
         });
     }
 
-    function resetHistoryFilters() {
-        document.getElementById('historyMonthFilter').value = '';
-        document.getElementById('historyStatusFilter').value = 'ALL';
-        renderStoreClosingsHistory();
-    }
+    // ==========================================
+    // TAB 3: RIWAYAT, KIRIM ULANG WA, & EDIT
+    // ==========================================
+    function renderHistoryTables() {
+        const filter = document.getElementById('historyStoreFilter').value;
 
-    function formatExpenseColumnHtml(expenseDesc) {
-        const raw = String(expenseDesc || '').trim();
-        if (!raw || raw === '-') return '<span style="color: var(--text-muted);">-</span>';
-        const parts = raw.split('|').map(s => s.trim()).filter(Boolean);
-        return parts.map(part => `<div>• ${escapeHtml(part)}</div>`).join('');
-    }
+        // 1. Tabel Tutup Buku
+        const closingTbody = document.getElementById('closingHistoryTableBody');
+        let filteredClosings = storeClosings.filter(i => i && (filter === 'all' || i.storePoint === filter));
+        filteredClosings.sort((a, b) => (b.id || 0) - (a.id || 0));
 
-    function renderStoreClosingsHistory() {
-        if (!currentLoggedInStore) return;
-        const activeStore = currentLoggedInStore;
-        const tbody = document.getElementById('storeClosingsHistoryBody');
-        if (!tbody) return;
+        if (filteredClosings.length === 0) {
+            closingTbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:18px;">Belum ada riwayat tutup buku.</td></tr>`;
+        } else {
+            closingTbody.innerHTML = '';
+            filteredClosings.slice(0, 40).forEach(item => {
+                const omset = (item.debit || 0) + (item.qris || 0) + (item.physicalCash || 0);
+                const statusBadge = item.isCollected
+                    ? `<span class="badge badge-ok">✔ Diambil (${escapeHtml(item.collectorName || 'Pusat')})</span>`
+                    : `<span class="badge badge-pending">❌ Belum Diambil</span>`;
 
-        const monthFilter = document.getElementById('historyMonthFilter')?.value || '';
-        const statusFilter = document.getElementById('historyStatusFilter')?.value || 'ALL';
-
-        const filtered = storeClosings
-            .filter(i => {
-                if (normalizeStoreName(i.storePoint) !== activeStore) return false;
-                if (statusFilter === 'UNCOLLECTED' && i.isCollected) return false;
-                if (statusFilter === 'COLLECTED' && !i.isCollected) return false;
-                if (monthFilter) {
-                    const iso = indoDateToIso(i.date);
-                    if (!iso.startsWith(monthFilter)) return false;
-                }
-                return true;
-            })
-            .slice()
-            .sort((a, b) => parseIndoDateToMs(b.date) - parseIndoDateToMs(a.date));
-
-        if (filtered.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 18px;">Tidak ada riwayat tutup buku untuk ${escapeHtml(activeStore)} pada filter ini.</td></tr>`;
-            return;
+                closingTbody.innerHTML += `
+                    <tr>
+                        <td>
+                            <b>${escapeHtml(item.storePoint)}</b><br>
+                            <small style="color:var(--text-muted);">${escapeHtml(item.date)} ${escapeHtml(item.time || '')}</small>
+                        </td>
+                        <td style="font-weight:700; color:var(--primary);">${formatRp(omset)}</td>
+                        <td>
+                            <div style="font-weight:700; color:#065f46;">Fisik: ${formatRp(item.physicalCash || 0)}</div>
+                            <small style="color:var(--wa-green);">Parkir: ${formatRp(item.parking || 0)}</small>
+                        </td>
+                        <td style="max-width:180px; white-space:normal; font-size:0.82rem;">${escapeHtml(item.expenseDesc || '-')}</td>
+                        <td>${statusBadge}</td>
+                        <td>
+                            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                <button type="button" class="btn btn-wa btn-sm" style="width:auto;" onclick="resendClosingWa(${item.id})">📲 WA Owner</button>
+                                <button type="button" class="btn btn-outline btn-sm" onclick="openEditRecordModal(${item.id})">✏️</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
         }
 
-        tbody.innerHTML = '';
-        filtered.forEach(item => {
-            const statusHtml = item.isCollected
-                ? `<span class="badge badge-success">✔ Diambil (${escapeHtml(item.collectorName || 'Pusat')})</span>${item.collectedAt ? `<br><small style="color:var(--text-muted);">${escapeHtml(item.collectedAt)}</small>` : ''}`
-                : `<span class="badge badge-danger">⏳ Belum Diambil</span>`;
+        // 2. Tabel Pengambilan Permen
+        const pickupTbody = document.getElementById('pickupHistoryTableBody');
+        let filteredPickups = storeBulkPickups.filter(p => p && (filter === 'all' || p.storePoint === filter));
+        filteredPickups.sort((a, b) => (b.id || 0) - (a.id || 0));
 
-            const editedTag = item.lastEditedBy
-                ? `<br><small style="color:#b45309; font-weight:600;">✏️ Diedit: ${escapeHtml(item.lastEditedBy)}</small>`
-                : '';
-
-            tbody.innerHTML += `
-                <tr>
-                    <td style="text-align: center;">
-                        <div class="action-btn-group">
-                            <button type="button" class="btn btn-outline btn-sm" title="Salin Laporan WA" onclick="showWaClosingModalById(${item.id})">📋 WA</button>
-                            <button type="button" class="btn btn-outline btn-sm" style="color: var(--primary); border-color: #c7d2fe;" onclick="openEditClosingModal(${item.id})">✏️ Edit</button>
-                            <button type="button" class="btn btn-outline btn-sm" style="color: var(--danger); border-color: #fecaca;" onclick="openDeleteClosingModal(${item.id})">🗑️ Hapus</button>
-                        </div>
-                    </td>
-                    <td style="white-space: nowrap;">
-                        <b>${escapeHtml(item.date)}</b><br>
-                        <small style="color: var(--text-muted);">${escapeHtml(item.time || '')}${item.cashierName ? ' • ' + escapeHtml(item.cashierName) : ''}</small>
-                        ${editedTag}
-                    </td>
-                    <td class="nominal-center" style="font-weight: 700; color: #047857; white-space: nowrap;">${formatRp(item.physicalCash || 0)}</td>
-                    <td class="nominal-center" style="color: var(--success); font-weight: 600; white-space: nowrap;">${formatRp(item.parking || 0)}</td>
-                    <td class="nominal-center" style="white-space: nowrap;">${formatRp(item.qris || 0)}</td>
-                    <td class="nominal-center" style="white-space: nowrap;">${formatRp(item.debit || 0)}</td>
-                    <td class="expense-col-cell">${formatExpenseColumnHtml(item.expenseDesc)}</td>
-                    <td style="white-space: nowrap;">${statusHtml}</td>
-                </tr>
-            `;
-        });
+        if (filteredPickups.length === 0) {
+            pickupTbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:18px;">Belum ada riwayat pengambilan permen.</td></tr>`;
+        } else {
+            pickupTbody.innerHTML = '';
+            filteredPickups.slice(0, 30).forEach(p => {
+                pickupTbody.innerHTML += `
+                    <tr>
+                        <td><b>${escapeHtml(p.pickupTime)}</b></td>
+                        <td><b>${escapeHtml(p.storePoint)}</b></td>
+                        <td>${escapeHtml(p.periodText)}</td>
+                        <td>${escapeHtml(p.collectorName)}</td>
+                        <td style="font-weight:800; color:#15803d;">${formatRp(p.physAmount || 0)}</td>
+                        <td>
+                            <button type="button" class="btn btn-wa btn-sm" style="width:auto;" onclick="resendPickupWa(${p.id})">📲 WA Owner</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
     }
 
-    // ==========================================
-    // EDIT SEMUA RINCIAN TUTUP BUKU (WAJIB KASIR + ALASAN)
-    // ==========================================
-    function toggleEditCollectorFields() {
-        const isCol = document.getElementById('editIsCollectedSelect').value === 'true';
-        document.getElementById('editCollectorNameGroup').style.display = isCol ? 'block' : 'none';
+    function resendClosingWa(id) {
+        const record = storeClosings.find(i => Number(i.id) === Number(id));
+        if (!record) return;
+        openWhatsAppOwner(buildDailyClosingWaMessage(record));
     }
 
-    function openEditClosingModal(id) {
+    function resendPickupWa(id) {
+        const record = storeBulkPickups.find(p => Number(p.id) === Number(id));
+        if (!record) return;
+        openWhatsAppOwner(buildPickupWaMessage(record));
+    }
+
+    function openEditRecordModal(id) {
         const item = storeClosings.find(i => Number(i.id) === Number(id));
         if (!item) return;
 
-        document.getElementById('editClosingId').value = item.id;
-        document.getElementById('editStoreLabel').innerText = normalizeStoreName(item.storePoint);
-        document.getElementById('editDateInput').value = indoDateToIso(item.date);
-        document.getElementById('editTimeInput').value = item.time || '21:00';
-        document.getElementById('editPhysInput').value = Number(item.physicalCash || 0) > 0 ? formatNumber(item.physicalCash) : '';
-        document.getElementById('editParkingInput').value = Number(item.parking || 0) > 0 ? formatNumber(item.parking) : '';
-        document.getElementById('editQrisInput').value = Number(item.qris || 0) > 0 ? formatNumber(item.qris) : '';
-        document.getElementById('editDebitInput').value = Number(item.debit || 0) > 0 ? formatNumber(item.debit) : '';
-
-        const editExpContainer = document.getElementById('editExpenseRowsContainer');
-        editExpContainer.innerHTML = '';
-        const rawExp = String(item.expenseDesc || '').trim();
-        if (rawExp && rawExp !== '-') {
-            const parts = rawExp.split('|').map(s => s.trim()).filter(Boolean);
-            parts.forEach(part => {
-                const match = part.match(/^(.*?)\s*\(Rp\s*([\d.,]+)\)$/i);
-                if (match) {
-                    const amtNum = parseCleanNumber(match[2]);
-                    addExpenseRow('editExpenseRowsContainer', match[1].trim(), amtNum > 0 ? formatNumber(amtNum) : '');
-                } else {
-                    addExpenseRow('editExpenseRowsContainer', part, '');
-                }
-            });
-        } else {
-            addExpenseRow('editExpenseRowsContainer');
-        }
-        calculateExpenseTotal('editExpenseRowsContainer', 'editPreviewDailyExpense');
-
-        document.getElementById('editIsCollectedSelect').value = item.isCollected ? 'true' : 'false';
-        document.getElementById('editCollectorNameInput').value = item.collectorName || '';
-        toggleEditCollectorFields();
-
-        document.getElementById('editCashierNameInput').value = '';
+        document.getElementById('editRecordId').value = item.id;
+        document.getElementById('editStoreSelect').value = item.storePoint;
+        document.getElementById('editCashierInput').value = item.cashierName || '';
+        document.getElementById('editDebitInput').value = item.debit > 0 ? formatNumber(item.debit) : '';
+        document.getElementById('editQrisInput').value = item.qris > 0 ? formatNumber(item.qris) : '';
+        document.getElementById('editPhysInput').value = item.physicalCash > 0 ? formatNumber(item.physicalCash) : '';
+        document.getElementById('editParkInput').value = item.parking > 0 ? formatNumber(item.parking) : '';
+        document.getElementById('editPinInput').value = '';
         document.getElementById('editReasonInput').value = '';
 
-        document.getElementById('editClosingModal').style.display = 'flex';
+        document.getElementById('editModal').style.display = 'flex';
     }
 
-    function submitEditStoreClosing(e) {
-        e.preventDefault();
-        const id = Number(document.getElementById('editClosingId').value);
+    function saveEditedRecord() {
+        const id = Number(document.getElementById('editRecordId').value);
+        const pin = document.getElementById('editPinInput').value.trim();
+        const reason = document.getElementById('editReasonInput').value.trim();
+
+        let editorName = '';
+        if (pin === warehouseAdminPin) {
+            editorName = 'Mbak Ika Gudang';
+        } else if (pin === masterPin) {
+            editorName = 'Admin Pusat';
+        } else {
+            alert('PIN Salah! Masukkan PIN Admin Gudang (123123) atau Master PIN.');
+            return;
+        }
+
+        if (!reason) {
+            alert('Alasan koreksi wajib diisi!');
+            return;
+        }
+
         const oldItem = storeClosings.find(i => Number(i.id) === id);
         if (!oldItem) return;
 
-        const cashierName = document.getElementById('editCashierNameInput').value.trim();
-        const reason = document.getElementById('editReasonInput').value.trim();
-
-        if (!cashierName || !reason) {
-            alert('Nama kasir dan alasan perubahan wajib diisi!');
-            return;
-        }
-
-        const isoDate = document.getElementById('editDateInput').value;
-        const indoDate = isoDateToIndo(isoDate);
-        const timeStr = document.getElementById('editTimeInput').value || '21:00';
-        const physicalCash = parseCleanNumber(document.getElementById('editPhysInput').value);
-        const parking = parseCleanNumber(document.getElementById('editParkingInput').value);
-        const qris = parseCleanNumber(document.getElementById('editQrisInput').value);
+        const storePoint = document.getElementById('editStoreSelect').value;
+        const cashierName = document.getElementById('editCashierInput').value.trim();
         const debit = parseCleanNumber(document.getElementById('editDebitInput').value);
+        const qris = parseCleanNumber(document.getElementById('editQrisInput').value);
+        const physicalCash = parseCleanNumber(document.getElementById('editPhysInput').value);
+        const parking = parseCleanNumber(document.getElementById('editParkInput').value);
         const computerOmset = debit + qris + physicalCash;
-        const { expenseDesc, expenseTotal } = collectExpenseDataFromContainer('editExpenseRowsContainer');
-
-        const isCollected = document.getElementById('editIsCollectedSelect').value === 'true';
-        const collectorName = isCollected ? (document.getElementById('editCollectorNameInput').value.trim() || oldItem.collectorName || 'Pusat') : '';
-        const collectedAt = isCollected ? (oldItem.collectedAt || getCurrentIndoTimestamp()) : '';
-
-        const diffs = [];
-        if (oldItem.date !== indoDate) diffs.push(`Tanggal: ${oldItem.date} → ${indoDate}`);
-        if ((oldItem.time || '') !== timeStr) diffs.push(`Jam: ${oldItem.time || '-'} → ${timeStr}`);
-        if (Number(oldItem.physicalCash || 0) !== physicalCash) diffs.push(`Fisik: ${formatRp(oldItem.physicalCash || 0)} → ${formatRp(physicalCash)}`);
-        if (Number(oldItem.parking || 0) !== parking) diffs.push(`Parkir: ${formatRp(oldItem.parking || 0)} → ${formatRp(parking)}`);
-        if (Number(oldItem.qris || 0) !== qris) diffs.push(`QRIS: ${formatRp(oldItem.qris || 0)} → ${formatRp(qris)}`);
-        if (Number(oldItem.debit || 0) !== debit) diffs.push(`Debit: ${formatRp(oldItem.debit || 0)} → ${formatRp(debit)}`);
-        if ((oldItem.expenseDesc || '-') !== expenseDesc) diffs.push(`Pengeluaran: "${oldItem.expenseDesc || '-'}" → "${expenseDesc}"`);
-        if (Boolean(oldItem.isCollected) !== isCollected || (oldItem.collectorName || '') !== collectorName) {
-            const oldSt = oldItem.isCollected ? `Diambil (${oldItem.collectorName || '-'})` : 'Belum Diambil';
-            const newSt = isCollected ? `Diambil (${collectorName})` : 'Belum Diambil';
-            diffs.push(`Status: ${oldSt} → ${newSt}`);
-        }
-
-        if (diffs.length === 0) {
-            alert('Belum ada perubahan nominal atau rincian yang dilakukan.');
-            return;
-        }
-
         const nowTs = getCurrentIndoTimestamp();
-        const updatedItem = {
-            ...oldItem,
-            date: indoDate,
-            time: timeStr,
-            physicalCash,
-            parking,
-            qris,
+
+        const updatedClosings = storeClosings.map(i => Number(i.id) === id ? {
+            ...i,
+            storePoint,
+            cashierName,
             debit,
+            qris,
+            physicalCash,
             computerOmset,
-            expenseDesc,
-            expenseTotal,
-            isCollected,
-            collectorName,
-            collectedAt,
-            lastEditedBy: cashierName,
+            parking,
+            lastEditedBy: editorName,
             lastEditedReason: reason,
             lastEditedAt: nowTs
-        };
+        } : i);
 
-        const auditEntry = {
-            id: Date.now(),
-            time: nowTs,
-            storePoint: normalizeStoreName(oldItem.storePoint),
-            actionType: 'EDIT',
-            cashierName: cashierName,
-            reason: reason,
-            details: `Edit Tutup Buku Tgl ${indoDate} | Perubahan: ${diffs.join('; ')}`
-        };
-
-        Promise.all([
-            db.ref('store_closings').transaction(raw => {
-                const list = normalizeFirebaseList(raw);
-                return list.map(i => Number(i.id) === id ? updatedItem : i);
-            }),
-            db.ref('store_audit_logs').transaction(raw => {
-                const list = normalizeFirebaseList(raw);
-                list.push(auditEntry);
-                return list;
-            })
-        ]).then(() => {
-            document.getElementById('editClosingModal').style.display = 'none';
-            alert('Perubahan tutup buku berhasil disimpan dan tercatat di Audit Trail!');
-        }).catch(err => {
-            alert('Gagal menyimpan perubahan: ' + err.message);
-        });
-    }
-
-    // ==========================================
-    // HAPUS TUTUP BUKU (WAJIB KASIR + ALASAN)
-    // ==========================================
-    function openDeleteClosingModal(id) {
-        const item = storeClosings.find(i => Number(i.id) === Number(id));
-        if (!item) return;
-
-        document.getElementById('deleteClosingId').value = item.id;
-        document.getElementById('deleteCashierNameInput').value = '';
-        document.getElementById('deleteReasonInput').value = '';
-
-        document.getElementById('deleteClosingSummaryBox').innerHTML = `
-            <b>Toko:</b> ${escapeHtml(normalizeStoreName(item.storePoint))}<br>
-            <b>Tanggal &amp; Waktu:</b> ${escapeHtml(item.date)} (${escapeHtml(item.time || '-')})<br>
-            <b>Fisik:</b> ${formatRp(item.physicalCash || 0)} | <b>Parkir:</b> ${formatRp(item.parking || 0)}<br>
-            <b>QRIS:</b> ${formatRp(item.qris || 0)} | <b>Debit:</b> ${formatRp(item.debit || 0)}<br>
-            <b>Pengeluaran:</b> ${escapeHtml(item.expenseDesc || '-')}
-        `;
-
-        document.getElementById('deleteClosingModal').style.display = 'flex';
-    }
-
-    function submitDeleteStoreClosing(e) {
-        e.preventDefault();
-        const id = Number(document.getElementById('deleteClosingId').value);
-        const targetItem = storeClosings.find(i => Number(i.id) === id);
-        if (!targetItem) return;
-
-        const cashierName = document.getElementById('deleteCashierNameInput').value.trim();
-        const reason = document.getElementById('deleteReasonInput').value.trim();
-
-        if (!cashierName || !reason) {
-            alert('Nama kasir dan alasan penghapusan wajib diisi!');
-            return;
-        }
-
-        const nowTs = getCurrentIndoTimestamp();
-        const auditEntry = {
-            id: Date.now(),
-            time: nowTs,
-            storePoint: normalizeStoreName(targetItem.storePoint),
-            actionType: 'DELETE',
-            cashierName: cashierName,
-            reason: reason,
-            details: `Hapus Tutup Buku Tgl ${targetItem.date} (${targetItem.time || '-'}) | Data Dihapus: Fisik ${formatRp(targetItem.physicalCash || 0)}, Parkir ${formatRp(targetItem.parking || 0)}, QRIS ${formatRp(targetItem.qris || 0)}, Debit ${formatRp(targetItem.debit || 0)}, Pengeluaran: ${targetItem.expenseDesc || '-'}`
-        };
-
-        Promise.all([
-            db.ref('store_closings').transaction(raw => {
-                const list = normalizeFirebaseList(raw);
-                return list.filter(i => Number(i.id) !== id);
-            }),
-            db.ref('store_audit_logs').transaction(raw => {
-                const list = normalizeFirebaseList(raw);
-                list.push(auditEntry);
-                return list;
-            })
-        ]).then(() => {
-            document.getElementById('deleteClosingModal').style.display = 'none';
-            alert('Data tutup buku dihapus dan aktivitas telah dicatat di Audit Trail!');
-        }).catch(err => {
-            alert('Gagal menghapus data: ' + err.message);
-        });
-    }
-
-    // ==========================================
-    // MENU AUDIT TRAIL (HANYA BISA DIAKSES MASTER PIN)
-    // ==========================================
-    function requestOpenAuditTrail() {
-        requestMasterPin(
-            'Akses Menu Audit Trail',
-            'Masukkan Master PIN pusat untuk melihat riwayat perubahan & penghapusan data:',
-            () => {
-                if (currentLoggedInStore) {
-                    document.getElementById('auditStoreFilter').value = currentLoggedInStore;
-                } else {
-                    document.getElementById('auditStoreFilter').value = 'ALL';
-                }
-                document.getElementById('auditTypeFilter').value = 'ALL';
-                renderAuditTrailTable();
-                document.getElementById('auditTrailModal').style.display = 'flex';
+        const updatedAuditLogs = [
+            ...storeAuditLogs,
+            {
+                id: Date.now(),
+                time: nowTs,
+                storePoint,
+                details: `Koreksi dari Aplikasi Toko (${oldItem.date}) oleh ${editorName} | Alasan: ${reason} | Fisik: ${formatRp(oldItem.physicalCash || 0)} ➔ ${formatRp(physicalCash)}`
             }
-        );
-    }
+        ];
 
-    function detectAuditActionType(log) {
-        if (log.actionType) return String(log.actionType).toUpperCase();
-        const det = String(log.details || '').toLowerCase();
-        if (det.startsWith('batal ambil')) return 'DELETE_PICKUP';
-        if (det.startsWith('edit')) return 'EDIT';
-        if (det.startsWith('hapus')) return 'DELETE';
-        if (det.startsWith('ambil')) return 'PICKUP';
-        return 'INFO';
-    }
-
-    function renderAuditTrailTable() {
-        const tbody = document.getElementById('auditTrailTableBody');
-        if (!tbody) return;
-
-        const storeFilter = document.getElementById('auditStoreFilter').value;
-        const typeFilter = document.getElementById('auditTypeFilter').value;
-
-        const filtered = storeAuditLogs
-            .filter(log => {
-                const st = normalizeStoreName(log.storePoint);
-                const tp = detectAuditActionType(log);
-                if (storeFilter !== 'ALL' && st !== storeFilter) return false;
-                if (typeFilter !== 'ALL' && tp !== typeFilter) return false;
-                return true;
-            })
-            .slice()
-            .sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
-
-        if (filtered.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 20px;">Tidak ada catatan audit trail yang sesuai filter.</td></tr>`;
-            return;
-        }
-
-        tbody.innerHTML = '';
-        filtered.forEach(log => {
-            const tp = detectAuditActionType(log);
-            let badgeHtml = `<span class="badge badge-info">AKTIVITAS</span>`;
-            if (tp === 'EDIT') badgeHtml = `<span class="badge badge-warning">✏️ EDIT DATA</span>`;
-            else if (tp === 'DELETE') badgeHtml = `<span class="badge badge-danger">🗑️ HAPUS DATA</span>`;
-            else if (tp === 'PICKUP') badgeHtml = `<span class="badge badge-success">📦 AMBIL MASAL</span>`;
-            else if (tp === 'DELETE_PICKUP') badgeHtml = `<span class="badge badge-danger">🔙 BATAL AMBIL</span>`;
-
-            tbody.innerHTML += `
-                <tr>
-                    <td style="white-space: nowrap;"><b>${escapeHtml(log.time || '-')}</b></td>
-                    <td style="white-space: nowrap;"><b>${escapeHtml(normalizeStoreName(log.storePoint || '-'))}</b></td>
-                    <td style="white-space: nowrap;">${badgeHtml}</td>
-                    <td><b>${escapeHtml(log.cashierName || '-')}</b></td>
-                    <td style="min-width: 160px; color: #334155;">${escapeHtml(log.reason || '-')}</td>
-                    <td style="min-width: 240px; font-size: 0.88rem; line-height: 1.45; color: #0f172a;">${escapeHtml(log.details || '-')}</td>
-                </tr>
-            `;
+        Promise.all([
+            db.ref('store_closings').set(updatedClosings),
+            db.ref('store_audit_logs').set(updatedAuditLogs)
+        ]).then(() => {
+            document.getElementById('editModal').style.display = 'none';
+            alert(`Data berhasil diperbarui oleh ${editorName}!`);
         });
     }
 </script>
 </body>
 </html>
-
