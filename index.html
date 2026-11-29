@@ -1599,9 +1599,7 @@
         document.getElementById('waDirectShareLink').href = `https://wa.me/6282140784095?text=${encodeURIComponent(waText)}`;
         document.getElementById('waReportModal').style.display = 'flex';
     }
-
-    }
-
+    
     function showWaClosingModalById(id) {
         const item = storeClosings.find(i => Number(i.id) === Number(id));
         if (!item) return;
