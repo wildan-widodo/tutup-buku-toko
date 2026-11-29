@@ -1591,15 +1591,15 @@
                `🅿️ *Parkir:* ${formatRp(record.parking || 0)}`;
     }
 
-        function showWaPickupModal(record) {
-        const waText = buildWaPickupMessage(record);
-        document.getElementById('waModalTitle').innerText = '✅ Pengambilan Tersimpan!';
-        document.getElementById('waModalDesc').innerText = 'Data sudah masuk ke aplikasi pusat. Klik tombol Kirim WhatsApp untuk langsung mengirim ke WA Owner (082140784095):';
+    function showWaClosingModal(record) {
+        const waText = buildWaClosingMessage(record);
+        document.getElementById('waModalTitle').innerText = '✅ Tutup Buku Tersimpan!';
+        document.getElementById('waModalDesc').innerText = 'Laporan tutup buku harian sudah masuk ke pusat. Salin atau kirim ke grup WhatsApp jika diperlukan:';
         document.getElementById('waReportTextBox').innerText = waText;
-        document.getElementById('waDirectShareLink').href = `https://wa.me/6282140784095?text=${encodeURIComponent(waText)}`;
+        document.getElementById('waDirectShareLink').href = `https://wa.me/?text=${encodeURIComponent(waText)}`;
         document.getElementById('waReportModal').style.display = 'flex';
     }
-    
+
     function showWaClosingModalById(id) {
         const item = storeClosings.find(i => Number(i.id) === Number(id));
         if (!item) return;
